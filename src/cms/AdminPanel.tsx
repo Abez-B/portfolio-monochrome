@@ -813,6 +813,74 @@ export const AdminPanel: React.FC = () => {
                   </div>
 
                   <div className={`${cardCls} p-4 sm:p-6`}>
+                    <SectionHeading>Email Delivery Settings (EmailJS &amp; FormSubmit)</SectionHeading>
+                    <p className="text-[11px] text-[#A1A1AA] mb-4 leading-relaxed">
+                      Tries EmailJS up to the configured timeout, then falls back to FormSubmit automatically.
+                    </p>
+                    <div className="flex flex-wrap gap-4 mb-4">
+                      <label className="flex items-center gap-2 text-xs text-[#F4F4F5] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={local.contact.enableEmailJs !== false}
+                          onChange={(e) => upSection('contact', 'enableEmailJs', e.target.checked)}
+                          className="rounded border-white/20 bg-[#18181B]"
+                        />
+                        <span>Try EmailJS Primary First</span>
+                      </label>
+                      <label className="flex items-center gap-2 text-xs text-[#F4F4F5] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={local.contact.formsubmitAutoresponse !== false}
+                          onChange={(e) => upSection('contact', 'formsubmitAutoresponse', e.target.checked)}
+                          className="rounded border-white/20 bg-[#18181B]"
+                        />
+                        <span>Send Visitor Auto-Reply Email</span>
+                      </label>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                      <Field
+                        label="EmailJS Service ID"
+                        value={local.contact.emailjsServiceId || ''}
+                        placeholder="service_579q0ra"
+                        onChange={(v) => upSection('contact', 'emailjsServiceId', v)}
+                      />
+                      <Field
+                        label="EmailJS Notification Template ID"
+                        value={local.contact.emailjsTemplateId || ''}
+                        placeholder="template_d730aiw"
+                        onChange={(v) => upSection('contact', 'emailjsTemplateId', v)}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <Field
+                        label="EmailJS Auto-Reply Template ID (Optional)"
+                        value={local.contact.emailjsAutoReplyTemplateId || ''}
+                        placeholder="template_9g4ta1a"
+                        onChange={(v) => upSection('contact', 'emailjsAutoReplyTemplateId', v)}
+                      />
+                      <Field
+                        label="EmailJS Public Key"
+                        value={local.contact.emailjsPublicKey || ''}
+                        placeholder="WMOKkeQhT9qJCrKNy"
+                        onChange={(v) => upSection('contact', 'emailjsPublicKey', v)}
+                      />
+                      <Field
+                        label="EmailJS Failover Timeout (ms)"
+                        value={String(local.contact.emailjsTimeoutMs ?? 3000)}
+                        placeholder="3000"
+                        onChange={(v) => {
+                          const parsed = Number.parseInt(v, 10);
+                          upSection(
+                            'contact',
+                            'emailjsTimeoutMs',
+                            Number.isFinite(parsed) && parsed > 0 ? parsed : 3000
+                          );
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className={`${cardCls} p-4 sm:p-6`}>
                     <SectionHeading>Primary Channels &amp; QR Codes</SectionHeading>
                     {field('contact', 'email', 'Email Address')}
                     <Field

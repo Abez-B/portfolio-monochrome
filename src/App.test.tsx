@@ -1,5 +1,6 @@
 import React from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import emailjs from '@emailjs/browser';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import { CMSProvider, useCMS } from './cms/CMSContext';
@@ -276,4 +277,211 @@ test('allows editing sidebar handle, hero heading, and interactive CMS fields dy
   fireEvent.click(screen.getByRole('button', { name: /Apply CMS Edit/i }));
   expect(screen.getAllByText('custom.dev').length).toBeGreaterThanOrEqual(1);
   expect(screen.getByRole('heading', { name: /Hello CMS World!/i })).toBeInTheDocument();
+});
+
+test('delivers via EmailJS when primary mailer succeeds quickly without hitting FormSubmit', async () => {
+  const emailJsSpy = jest
+    .spyOn(emailjs, 'sendForm')
+    .mockResolvedValue({ status: 200, text: 'OK' });
+  const fetchMock = jest.fn();
+  const prevFetch = global.fetch;
+  global.fetch = fetchMock as unknown as typeof fetch;
+
+  try {
+    renderAtRoute('/contact');
+    await screen.findByRole('heading', { name: /Get in Touch/i });
+
+    fireEvent.change(screen.getByLabelText(/^Name$/i), {
+      target: { value: 'Alice' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Email$/i, { selector: 'input' }), {
+      target: { value: 'alice@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Message$/i), {
+      target: { value: 'Hello via EmailJS' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Send Message/i }));
+
+    expect(
+      await screen.findByText(/Delivered directly via EmailJS\./i)
+    ).toBeInTheDocument();
+    expect(emailJsSpy).toHaveBeenCalledTimes(2);
+    expect(emailJsSpy.mock.calls[0][0]).toBe('service_579q0ra');
+    expect(emailJsSpy.mock.calls[0][1]).toBe('template_d730aiw');
+    expect(emailJsSpy.mock.calls[1][0]).toBe('service_579q0ra');
+    expect(emailJsSpy.mock.calls[1][1]).toBe('template_9g4ta1a');
+    expect(fetchMock).not.toHaveBeenCalled();
+  } finally {
+    emailJsSpy.mockRestore();
+    global.fetch = prevFetch;
+  }
+});
+
+test('times out stalled EmailJS after 3s and falls back to FormSubmit with autoresponse', async () => {
+  const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const emailJsSpy = jest
+    .spyOn(emailjs, 'sendForm')
+    .mockImplementation(() => new Promise(() => {}));
+  const fetchMock = jest.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({ success: 'true', message: 'Sent' }),
+  });
+  const prevFetch = global.fetch;
+  global.fetch = fetchMock as unknown as typeof fetch;
+
+  try {
+    renderAtRoute('/contact');
+    await screen.findByRole('heading', { name: /Get in Touch/i });
+
+    jest.useFakeTimers();
+    fireEvent.change(screen.getByLabelText(/^Name$/i), {
+      target: { value: 'Bob' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Email$/i, { selector: 'input' }), {
+      target: { value: 'bob@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Message$/i), {
+      target: { value: 'Fallback test' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Send Message/i }));
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await act(async () => {
+      jest.advanceTimersByTime(3100);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://formsubmit.co/ajax/bharathjp02%40gmail.com');
+    const sentBody = JSON.parse(init.body as string);
+    expect(sentBody._autoresponse).toMatch(/Thank you for reaching out!/i);
+    expect(
+      screen.getByText(/Delivered via FormSubmit backup \(auto-reply sent\)\./i)
+    ).toBeInTheDocument();
+  } finally {
+    jest.useRealTimers();
+    warnSpy.mockRestore();
+    emailJsSpy.mockRestore();
+    global.fetch = prevFetch;
+  }
+});
+
+test('treats FormSubmit HTTP 200 with success "false" as an error and shows email client fallback', async () => {
+  const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+  const emailJsSpy = jest
+    .spyOn(emailjs, 'sendForm')
+    .mockRejectedValue(new Error('Gmail_API: Invalid grant'));
+  const fetchMock = jest.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      success: 'false',
+      message: 'This form needs Activation.',
+    }),
+  });
+  const prevFetch = global.fetch;
+  global.fetch = fetchMock as unknown as typeof fetch;
+
+  try {
+    renderAtRoute('/contact');
+    await screen.findByRole('heading', { name: /Get in Touch/i });
+
+    fireEvent.change(screen.getByLabelText(/^Name$/i), {
+      target: { value: 'Carol' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Email$/i, { selector: 'input' }), {
+      target: { value: 'carol@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Message$/i), {
+      target: { value: 'Failure check' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Send Message/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(/Needs Activation/i);
+    });
+    expect(
+      screen.getByRole('link', { name: /Open Email Client \(bharathjp02@gmail\.com\)/i })
+    ).toBeInTheDocument();
+  } finally {
+    warnSpy.mockRestore();
+    errSpy.mockRestore();
+    emailJsSpy.mockRestore();
+    global.fetch = prevFetch;
+  }
+});
+
+test('sends optional EmailJS auto-reply template after notification when configured in CMS', async () => {
+  const emailJsSpy = jest
+    .spyOn(emailjs, 'sendForm')
+    .mockResolvedValue({ status: 200, text: 'OK' });
+
+  const AutoReplyHarness: React.FC = () => {
+    const { updateCMS, cmsData } = useCMS();
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={() =>
+            updateCMS({
+              contact: {
+                ...cmsData.contact,
+                emailjsServiceId: 'service_new123',
+                emailjsTemplateId: 'template_notify123',
+                emailjsAutoReplyTemplateId: 'template_reply123',
+              },
+            })
+          }
+        >
+          Configure Dual Templates
+        </button>
+        <App />
+      </div>
+    );
+  };
+
+  try {
+    render(
+      <MemoryRouter initialEntries={['/contact']}>
+        <CMSProvider>
+          <ThemeProvider>
+            <AutoReplyHarness />
+          </ThemeProvider>
+        </CMSProvider>
+      </MemoryRouter>
+    );
+
+    await screen.findByRole('heading', { name: /Get in Touch/i });
+    fireEvent.click(screen.getByRole('button', { name: /Configure Dual Templates/i }));
+
+    fireEvent.change(screen.getByLabelText(/^Name$/i), {
+      target: { value: 'Dana' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Email$/i, { selector: 'input' }), {
+      target: { value: 'dana@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Message$/i), {
+      target: { value: 'Testing dual EmailJS templates' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Send Message/i }));
+
+    expect(
+      await screen.findByText(/Delivered directly via EmailJS\./i)
+    ).toBeInTheDocument();
+    expect(emailJsSpy).toHaveBeenCalledTimes(2);
+    expect(emailJsSpy.mock.calls[0][0]).toBe('service_new123');
+    expect(emailJsSpy.mock.calls[0][1]).toBe('template_notify123');
+    expect(emailJsSpy.mock.calls[1][0]).toBe('service_new123');
+    expect(emailJsSpy.mock.calls[1][1]).toBe('template_reply123');
+  } finally {
+    emailJsSpy.mockRestore();
+  }
 });

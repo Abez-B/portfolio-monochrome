@@ -119,6 +119,13 @@ export interface ContactData {
   whatsappQrCode?: string;
   linkedinQrCode?: string;
   customContacts?: ContactItem[];
+  enableEmailJs?: boolean;
+  emailjsServiceId?: string;
+  emailjsTemplateId?: string;
+  emailjsAutoReplyTemplateId?: string;
+  emailjsPublicKey?: string;
+  emailjsTimeoutMs?: number;
+  formsubmitAutoresponse?: boolean;
 }
 
 export interface SocialLink {

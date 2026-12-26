@@ -362,6 +362,13 @@ export const defaultCMSData: CMSData = {
     whatsappDisplay: '+91 6379478168',
     linkedinUrl: 'https://www.linkedin.com/in/bharath-kumarjp02/',
     linkedinHandle: 'bharath-kumarjp02',
+    enableEmailJs: true,
+    emailjsServiceId: 'service_579q0ra',
+    emailjsTemplateId: 'template_d730aiw',
+    emailjsAutoReplyTemplateId: 'template_9g4ta1a',
+    emailjsPublicKey: 'WMOKkeQhT9qJCrKNy',
+    emailjsTimeoutMs: 3000,
+    formsubmitAutoresponse: true,
     customContacts: [
       {
         id: 'contact-mastodon',

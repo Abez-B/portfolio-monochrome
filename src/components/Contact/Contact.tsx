@@ -221,19 +221,131 @@ const AllQRCodesModal: React.FC<AllQRCodesModalProps> = ({
   );
 };
 
+const DEFAULT_EMAILJS_TIMEOUT_MS = 3000;
+const FORMSUBMIT_TIMEOUT_MS = 18000;
+
+/**
+ * Race EmailJS form dispatch against a strict timeout so an expired OAuth grant
+ * or stalled third-party request never delays FormSubmit failover indefinitely.
+ */
+async function sendEmailJsWithTimeout(
+  serviceId: string,
+  templateId: string,
+  form: HTMLFormElement,
+  publicKey: string,
+  timeoutMs: number
+): Promise<void> {
+  let timer: number | undefined;
+  try {
+    await Promise.race([
+      emailjs.sendForm(serviceId, templateId, form, publicKey),
+      new Promise<never>((_, reject) => {
+        timer = window.setTimeout(() => {
+          reject(new Error(`EmailJS timed out after ${timeoutMs}ms`));
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+    }
+  }
+}
+
+interface FormSubmitPayload {
+  name: string;
+  email: string;
+  message: string;
+  recipientEmail: string;
+  ownerName: string;
+  siteUrl: string;
+  enableAutoresponse: boolean;
+}
+
+/**
+ * Deliver contact submissions via FormSubmit AJAX and verify both HTTP status
+ * and JSON `success` flags (FormSubmit returns HTTP 200 even on `{ success: "false" }`).
+ */
+async function sendViaFormSubmit({
+  name,
+  email,
+  message,
+  recipientEmail,
+  ownerName,
+  siteUrl,
+  enableAutoresponse,
+}: FormSubmitPayload): Promise<void> {
+  const controller =
+    typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller
+    ? window.setTimeout(() => controller.abort(), FORMSUBMIT_TIMEOUT_MS)
+    : undefined;
+
+  try {
+    const body: Record<string, string> = {
+      name,
+      email,
+      message,
+      _subject: `New Portfolio Message from ${name || 'Visitor'}`,
+      _template: 'table',
+      _captcha: 'false',
+    };
+    if (enableAutoresponse) {
+      body._autoresponse = `Thank you for reaching out! I have received your message and will respond as soon as possible.\n\nBest regards,\n${ownerName}\n${siteUrl || 'https://bharath.is-cool.dev'}`;
+    }
+
+    const res = await fetch(
+      `https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(body),
+        signal: controller?.signal,
+      }
+    );
+
+    const data = await res.json().catch(() => null);
+    if (!res.ok || data?.success === 'false' || data?.success === false) {
+      throw new Error(data?.message || `FormSubmit HTTP ${res.status}`);
+    }
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      throw new Error(`FormSubmit timed out after ${FORMSUBMIT_TIMEOUT_MS / 1000}s`);
+    }
+    throw err;
+  } finally {
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+    }
+  }
+}
+
 const Contact: React.FC = () => {
   const { cmsData } = useCMS();
   const { contact } = cmsData;
   const formRef = useRef<HTMLFormElement>(null);
   const showAllTriggerRef = useRef<HTMLButtonElement>(null);
+  const mountedRef = useRef(true);
 
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [sendingStage, setSendingStage] = useState<'idle' | 'emailjs' | 'formsubmit'>('idle');
+  const [deliveredVia, setDeliveredVia] = useState<'emailjs' | 'formsubmit' | null>(null);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [emailErrorDetails, setEmailErrorDetails] = useState<string>('');
   const [copiedChannel, setCopiedChannel] = useState<{ id: string; title: string } | null>(null);
   const [activeQrId, setActiveQrId] = useState<string>('email');
   const [allQrModalOpen, setAllQrModalOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const rawCustomContacts = (contact.customContacts || []).filter(
     (c) => c.id !== 'contact-website' && !c.title.toLowerCase().includes('personal site')
@@ -300,62 +412,94 @@ const Contact: React.FC = () => {
   const sendEmail = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formRef.current) return;
+    if (!formRef.current || isSubmitting) return;
     setIsSubmitting(true);
     setSubmitStatus('idle');
+    setDeliveredVia(null);
     setEmailErrorDetails('');
 
-    const serviceId = process.env.REACT_APP_EMAILJS_SERVICE_ID || 'service_qozywht';
-    const templateId = process.env.REACT_APP_EMAILJS_TEMPLATE_NOTIFY || 'template_5jr93kg';
-    const publicKey = process.env.REACT_APP_EMAILJS_PUBLIC_KEY || 'WMOKkeQhT9qJCrKNy';
+    const enableEmailJs = contact.enableEmailJs !== false;
+    const serviceId = contact.emailjsServiceId || 'service_579q0ra';
+    const templateId = contact.emailjsTemplateId || 'template_d730aiw';
+    const autoReplyTemplateId =
+      contact.emailjsAutoReplyTemplateId ?? 'template_9g4ta1a';
+    const publicKey = contact.emailjsPublicKey || 'WMOKkeQhT9qJCrKNy';
+    const timeoutMs = Math.max(
+      1000,
+      Math.min(15000, contact.emailjsTimeoutMs ?? DEFAULT_EMAILJS_TIMEOUT_MS)
+    );
 
-    try {
-      if (!serviceId || !templateId || !publicKey) {
-        throw new Error('EmailJS keys unconfigured');
-      }
-      await emailjs.sendForm(serviceId, templateId, formRef.current, publicKey);
-      setSubmitStatus('success');
-      setFormData({ name: '', email: '', message: '' });
-      formRef.current?.reset();
-      setIsSubmitting(false);
-      return;
-    } catch (emailJsErr: any) {
-      console.warn('Primary mailer (EmailJS) failed. Switching to secondary FormSubmit engine...', emailJsErr);
-    }
-
-    try {
-      const res = await fetch(`https://formsubmit.co/ajax/${contact.email}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          message: formData.message,
-          _subject: `New Portfolio Message from ${formData.name || 'Visitor'}`,
-          _template: 'table',
-          _captcha: 'false',
-          _autoresponse: `Thank you for reaching out! I have received your message and will respond as soon as possible.\n\nBest regards,\n${cmsData.hero.name}\n${cmsData.meta.siteUrl || 'https://bharath.is-cool.dev'}`,
-        }),
-      });
-
-      if (res.ok) {
+    if (enableEmailJs && serviceId && templateId && publicKey) {
+      setSendingStage('emailjs');
+      try {
+        await sendEmailJsWithTimeout(
+          serviceId,
+          templateId,
+          formRef.current,
+          publicKey,
+          timeoutMs
+        );
+        if (
+          autoReplyTemplateId &&
+          contact.formsubmitAutoresponse !== false &&
+          autoReplyTemplateId !== templateId
+        ) {
+          try {
+            await sendEmailJsWithTimeout(
+              serviceId,
+              autoReplyTemplateId,
+              formRef.current,
+              publicKey,
+              2500
+            );
+          } catch (autoReplyErr) {
+            console.warn('Optional EmailJS auto-reply failed:', autoReplyErr);
+          }
+        }
+        if (!mountedRef.current) return;
+        setDeliveredVia('emailjs');
         setSubmitStatus('success');
         setFormData({ name: '', email: '', message: '' });
         formRef.current?.reset();
+        setSendingStage('idle');
         setIsSubmitting(false);
         return;
-      } else {
-        throw new Error(`FormSubmit HTTP ${res.status}`);
+      } catch (emailJsErr: any) {
+        console.warn(
+          'Primary mailer (EmailJS) unavailable; switching to FormSubmit backup...',
+          emailJsErr
+        );
       }
+    }
+
+    if (!mountedRef.current) return;
+    setSendingStage('formsubmit');
+
+    try {
+      await sendViaFormSubmit({
+        name: formData.name,
+        email: formData.email,
+        message: formData.message,
+        recipientEmail: contact.email,
+        ownerName: cmsData.hero.name,
+        siteUrl: cmsData.meta.siteUrl || 'https://bharath.is-cool.dev',
+        enableAutoresponse: contact.formsubmitAutoresponse !== false,
+      });
+      if (!mountedRef.current) return;
+      setDeliveredVia('formsubmit');
+      setSubmitStatus('success');
+      setFormData({ name: '', email: '', message: '' });
+      formRef.current?.reset();
     } catch (formSubmitErr: any) {
+      if (!mountedRef.current) return;
       console.error('All automated mailer engines failed:', formSubmitErr);
       setEmailErrorDetails(formSubmitErr?.message || 'Network blocked');
       setSubmitStatus('error');
     } finally {
-      setIsSubmitting(false);
+      if (mountedRef.current) {
+        setSendingStage('idle');
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -531,9 +675,21 @@ const Contact: React.FC = () => {
                 <p className="text-xs mt-1">
                   Thank you for reaching out. I&apos;ll get back to you shortly.
                 </p>
+                {deliveredVia && (
+                  <p className="font-mono text-[11px] opacity-80 mt-2">
+                    {deliveredVia === 'emailjs'
+                      ? 'Delivered directly via EmailJS.'
+                      : contact.formsubmitAutoresponse !== false
+                        ? 'Delivered via FormSubmit backup (auto-reply sent).'
+                        : 'Delivered via FormSubmit backup.'}
+                  </p>
+                )}
                 <button
                   type="button"
-                  onClick={() => setSubmitStatus('idle')}
+                  onClick={() => {
+                    setSubmitStatus('idle');
+                    setDeliveredVia(null);
+                  }}
                   className="mt-4 text-xs font-mono font-semibold underline"
                 >
                   Send another message
@@ -542,8 +698,12 @@ const Contact: React.FC = () => {
             ) : (
               <form ref={formRef} onSubmit={sendEmail} className="space-y-4">
                 <input type="hidden" name="to_name" value={cmsData.hero.name} />
+                <input type="hidden" name="to_email" value={contact.email} />
+                <input type="hidden" name="name" value={formData.name} />
+                <input type="hidden" name="email" value={formData.email} />
                 <input type="hidden" name="from_name" value={formData.name} />
                 <input type="hidden" name="from_email" value={formData.email} />
+                <input type="hidden" name="reply_to" value={formData.email} />
 
                 <div>
                   <label
@@ -640,7 +800,11 @@ const Contact: React.FC = () => {
                   disabled={isSubmitting}
                   className="w-full font-bold py-3 px-5 rounded-lg transition-opacity disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm tracking-wide bg-[var(--text)] text-[var(--bg)] hover:opacity-90"
                 >
-                  {isSubmitting ? 'Sending...' : cmsData.pages.contactSubmitLabel}
+                  {isSubmitting
+                    ? sendingStage === 'formsubmit'
+                      ? 'Sending via backup mailer...'
+                      : 'Sending...'
+                    : cmsData.pages.contactSubmitLabel}
                 </button>
 
                 <p className="text-[11px] text-[var(--text-muted)] leading-relaxed pt-1">
