@@ -18,6 +18,11 @@ import thirukkuralShot2 from '../../assets/images/projects/thirukkural/2-widget_
 import thirukkuralShot3 from '../../assets/images/projects/thirukkural/3-multiple_widget_sizes.jpg';
 import thirukkuralShot4 from '../../assets/images/projects/thirukkural/4-android_usage.jpg';
 import thirukkuralShot5Windows from '../../assets/images/projects/thirukkural/5-desktop_windows_usage.jpg';
+import bureprintShotHome from '../../assets/images/projects/bureprint/1-home.jpg';
+import bureprintShotDocs from '../../assets/images/projects/bureprint/2-documents.jpg';
+import bureprintShotPrinters from '../../assets/images/projects/bureprint/3-printers.jpg';
+import bureprintShotQueue from '../../assets/images/projects/bureprint/4-queue.jpg';
+import bureprintShotSettings from '../../assets/images/projects/bureprint/5-settings.jpg';
 
 interface ProjectVisualProps {
   project: Project;
@@ -78,6 +83,114 @@ const SAMPLE_JSONL_LINES = [
 ];
 
 const DEFAULT_TAMIL_SAMPLE = 'எழுத்துருக்கள் — தமிழ் எழுத்து வடிவமைப்பு';
+
+const BUREPRINT_SCREENS = [
+  { id: 'home', label: 'Home', src: bureprintShotHome, caption: 'Local printing dashboard' },
+  { id: 'documents', label: 'Documents', src: bureprintShotDocs, caption: 'Offline photo & PDF import' },
+  { id: 'printers', label: 'Printers', src: bureprintShotPrinters, caption: 'mDNS Wi-Fi & USB OTG discovery' },
+  { id: 'queue', label: 'Queue', src: bureprintShotQueue, caption: 'Local print queue monitor' },
+  { id: 'settings', label: 'Settings', src: bureprintShotSettings, caption: 'Zero telemetry & IPPS TLS' },
+];
+
+const BurePrintSpecimen: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchStartX(e.changedTouches[0]?.clientX ?? null);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX;
+    const delta = endX - touchStartX;
+    if (Math.abs(delta) > 36) {
+      setActiveIdx((prev) =>
+        delta < 0
+          ? (prev + 1) % BUREPRINT_SCREENS.length
+          : (prev - 1 + BUREPRINT_SCREENS.length) % BUREPRINT_SCREENS.length
+      );
+    }
+    setTouchStartX(null);
+  };
+
+  const activeScreen = BUREPRINT_SCREENS[activeIdx];
+
+  return (
+    <div
+      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[var(--border)] bg-[var(--surface-hover)]">
+        <span className="font-mono text-[11px] font-semibold text-[var(--text-muted)]">
+          Mobile App Screens
+        </span>
+        <div
+          role="tablist"
+          aria-label="BurePrint app screens"
+          className="inline-flex flex-nowrap max-w-full overflow-x-auto gap-1 rounded-lg p-1 bg-[var(--bg)] border border-[var(--border)]"
+        >
+          {BUREPRINT_SCREENS.map((item, idx) => {
+            const active = idx === activeIdx;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveIdx(idx)}
+                className={`whitespace-nowrap shrink-0 px-2.5 py-1 rounded-md font-mono text-[11px] transition-colors ${
+                  active
+                    ? 'bg-[var(--text)] text-[var(--bg)] font-semibold'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className={compact ? 'p-3.5 bg-[var(--bg)]' : 'p-4 sm:p-6 bg-[var(--bg)]'}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {BUREPRINT_SCREENS.map((screen, idx) => {
+            const active = idx === activeIdx;
+            return (
+              <button
+                key={screen.id}
+                type="button"
+                onClick={() => setActiveIdx(idx)}
+                className={`group text-left overflow-hidden rounded-xl border transition-all duration-200 bg-[#0B0B0D] ${
+                  active
+                    ? 'border-[var(--accent)] ring-1 ring-[var(--accent)] -translate-y-0.5'
+                    : 'border-[var(--border)] hover:border-[var(--border-strong)] opacity-90 hover:opacity-100'
+                }`}
+              >
+                <img
+                  src={screen.src}
+                  alt={`BurePrint ${screen.label} screen — ${screen.caption}`}
+                  className="w-full h-auto block"
+                  loading="lazy"
+                />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--surface-hover)] flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono text-[11px] text-[var(--text-muted)]">
+          {activeScreen.label} — {activeScreen.caption}
+        </span>
+        <span className="font-mono text-[11px] text-[var(--text-muted)]">
+          Flutter · Kotlin USB Host · IPP/IPPS
+        </span>
+      </div>
+    </div>
+  );
+};
 
 const ThirukkuralSpecimen: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const [surface, setSurface] = useState<KuralSurface>('screenshots');
@@ -534,6 +647,10 @@ const ProjectVisual: React.FC<ProjectVisualProps> = ({ project, compact = false 
 
   if (project.id === 'proj-3' || project.slug === 'ezhuthurukal-font-platform') {
     return <FontSpecimenTester compact={compact} />;
+  }
+
+  if (project.id === 'proj-7' || project.slug === 'bureprint-local-printing-app') {
+    return <BurePrintSpecimen compact={compact} />;
   }
 
   return (

@@ -8,7 +8,20 @@ interface CMSContextType {
   resetCMS: () => void;
 }
 
-const DATA_VERSION = 'v13_thirukkural_fastlane';
+const DATA_VERSION = 'v16_neutral_wind_stage4_hint';
+
+const mergeCMSData = (base: CMSData, patch: Partial<CMSData>): CMSData => ({
+  ...base,
+  ...patch,
+  siteShell: { ...base.siteShell, ...(patch.siteShell || {}) },
+  hero: { ...base.hero, ...(patch.hero || {}) },
+  about: { ...base.about, ...(patch.about || {}) },
+  pages: { ...base.pages, ...(patch.pages || {}) },
+  widgets: { ...base.widgets, ...(patch.widgets || {}) },
+  contact: { ...base.contact, ...(patch.contact || {}) },
+  footer: { ...base.footer, ...(patch.footer || {}) },
+  meta: { ...base.meta, ...(patch.meta || {}) },
+});
 
 const CMSContext = createContext<CMSContextType | undefined>(undefined);
 
@@ -24,15 +37,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const stored = localStorage.getItem('portfolio-cms-data');
       if (stored) {
         const parsed = JSON.parse(stored) as Partial<CMSData>;
-        return {
-          ...defaultCMSData,
-          ...parsed,
-          hero: { ...defaultCMSData.hero, ...(parsed.hero || {}) },
-          about: { ...defaultCMSData.about, ...(parsed.about || {}) },
-          contact: { ...defaultCMSData.contact, ...(parsed.contact || {}) },
-          footer: { ...defaultCMSData.footer, ...(parsed.footer || {}) },
-          meta: { ...defaultCMSData.meta, ...(parsed.meta || {}) },
-        };
+        return mergeCMSData(defaultCMSData, parsed);
       }
     } catch (e) {
       console.error('Error loading CMS data from localStorage:', e);
@@ -50,15 +55,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [cmsData]);
 
   const updateCMS = (patch: Partial<CMSData>) => {
-    setCmsData((prev) => ({
-      ...prev,
-      ...patch,
-      hero: patch.hero ? { ...prev.hero, ...patch.hero } : prev.hero,
-      about: patch.about ? { ...prev.about, ...patch.about } : prev.about,
-      contact: patch.contact ? { ...prev.contact, ...patch.contact } : prev.contact,
-      footer: patch.footer ? { ...prev.footer, ...patch.footer } : prev.footer,
-      meta: patch.meta ? { ...prev.meta, ...patch.meta } : prev.meta,
-    }));
+    setCmsData((prev) => mergeCMSData(prev, patch));
   };
 
   const resetCMS = () => {

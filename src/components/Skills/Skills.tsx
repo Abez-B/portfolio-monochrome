@@ -9,10 +9,10 @@ const Skills: React.FC = () => {
       <div className="max-w-5xl mx-auto">
         <div className="mb-8 sm:mb-10">
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2 font-display text-[var(--text)]">
-            Technical Toolkit
+            {cmsData.pages.skillsHeading}
           </h1>
           <p className="text-[var(--text-muted)] text-sm sm:text-base max-w-2xl text-balance">
-            Core capabilities spanning Linux systems administration, virtualization, DevOps pipelines, and full-stack software engineering.
+            {cmsData.pages.skillsSubheading}
           </p>
         </div>
 

@@ -12,10 +12,20 @@ const convertDriveLink = (url: string) => {
   return url;
 };
 
-type Tab = 'hero' | 'about' | 'skills' | 'projects' | 'experience' | 'contact' | 'footer' | 'seo';
+type Tab =
+  | 'hero'
+  | 'shell'
+  | 'about'
+  | 'skills'
+  | 'projects'
+  | 'experience'
+  | 'contact'
+  | 'footer'
+  | 'seo';
 
 const TAB_META: { id: Tab; label: string }[] = [
-  { id: 'hero',       label: 'Hero' },
+  { id: 'hero',       label: 'Hero & Timeline' },
+  { id: 'shell',      label: 'Sidebar & Widgets' },
   { id: 'about',      label: 'About' },
   { id: 'skills',     label: 'Skills' },
   { id: 'projects',   label: 'Projects' },
@@ -259,8 +269,11 @@ export const AdminPanel: React.FC = () => {
         setLocal((prev) => ({
           ...prev,
           ...data,
+          siteShell: data.siteShell ? { ...prev.siteShell, ...data.siteShell } : prev.siteShell,
           hero: data.hero ? { ...prev.hero, ...data.hero } : prev.hero,
           about: data.about ? { ...prev.about, ...data.about } : prev.about,
+          pages: data.pages ? { ...prev.pages, ...data.pages } : prev.pages,
+          widgets: data.widgets ? { ...prev.widgets, ...data.widgets } : prev.widgets,
           contact: data.contact ? { ...prev.contact, ...data.contact } : prev.contact,
           footer: data.footer ? { ...prev.footer, ...data.footer } : prev.footer,
           meta: data.meta ? { ...prev.meta, ...data.meta } : prev.meta,
@@ -449,35 +462,252 @@ export const AdminPanel: React.FC = () => {
           <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 md:p-8">
             <div className="max-w-2xl mx-auto">
 
-              {/* ── HERO ── */}
+              {/* ── HERO & TIMELINE ── */}
               {tab === 'hero' && (
-                <div className={`${cardCls} p-4 sm:p-6`}>
-                  {field('hero', 'name', 'Full Name')}
-                  {field('hero', 'title', 'Job Title / Heading')}
-                  {field('hero', 'subtitle', 'Subtitle / Description', true, 3)}
-                  {field('hero', 'statusBadge', 'Status Badge Text (e.g. Available for Systems & Open Source)')}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                    {field('hero', 'ctaText', 'CTA Button Text')}
-                    {field('hero', 'ctaTarget', 'CTA Scroll Target ID (e.g. featured-work)')}
+                <div className="space-y-5">
+                  <div className={`${cardCls} p-4 sm:p-6`}>
+                    <SectionHeading>Main Intro</SectionHeading>
+                    {field('hero', 'greetingHeading', 'Greeting Heading (e.g. Hey, I\'m Bharath!)')}
+                    {field('hero', 'tagline', 'Primary Tagline (e.g. I love Linux and AI.)')}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                      {field('hero', 'introBeforeLink', 'Intro Text (Before Highlight Link)')}
+                      {field('hero', 'introAfterLink', 'Intro Text (After Highlight Link)')}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                      {field('hero', 'introLinkLabel', 'Highlight Link Label (e.g. Finequs)')}
+                      {field('hero', 'introLinkUrl', 'Highlight Link URL')}
+                    </div>
+
+                    <SectionHeading>Buttons &amp; Identity</SectionHeading>
+                    {field('hero', 'name', 'Full Name (Metadata / Alt Text)')}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                      {field('hero', 'ctaText', 'Primary CTA Label')}
+                      {field('hero', 'resumeLabel', 'Résumé Button Label')}
+                      {field('hero', 'secondaryCtaLabel', 'Secondary Link Label')}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                      {field('hero', 'ctaTarget', 'Primary CTA Scroll Target ID')}
+                      {field('hero', 'resumeUrl', 'Resume URL (Optional)')}
+                    </div>
+                    {field('hero', 'title', 'Role Summary Title (Optional Meta)')}
+                    {field('hero', 'subtitle', 'Extended Role Summary (Optional Meta)', true, 2)}
+                    {field('hero', 'statusBadge', 'Status Badge (Optional)')}
+                    <div>
+                      <Field
+                        label="Profile Avatar URL (Optional)"
+                        value={local.hero.avatarUrl || ''}
+                        placeholder="Leave blank for default transparent portrait cutout"
+                        onChange={(v) => upSection('hero', 'avatarUrl', convertDriveLink(v))}
+                      />
+                      {local.hero.avatarUrl && (
+                        <div className="mt-2 flex items-center gap-3">
+                          <img
+                            src={local.hero.avatarUrl}
+                            alt="Avatar preview"
+                            className="w-16 h-16 rounded-full object-cover border border-white/10"
+                          />
+                          <span className="text-xs text-[#A1A1AA]">Avatar preview</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  {field('hero', 'resumeUrl', 'Resume URL (Optional)')}
-                  <div>
-                    <Field
-                      label="Profile Avatar URL (Optional)"
-                      value={local.hero.avatarUrl || ''}
-                      placeholder="Leave blank for default profile picture"
-                      onChange={(v) => upSection('hero', 'avatarUrl', convertDriveLink(v))}
-                    />
-                    {local.hero.avatarUrl && (
-                      <div className="mt-2 flex items-center gap-3">
-                        <img
-                          src={local.hero.avatarUrl}
-                          alt="Avatar preview"
-                          className="w-16 h-16 rounded-full object-cover border border-white/10"
+
+                  {/* Brief Timeline Editor */}
+                  <div className={`${cardCls} p-4 sm:p-6`}>
+                    <SectionHeading>Home Brief Timeline</SectionHeading>
+                    {field('hero', 'timelineHeading', 'Timeline Section Heading')}
+                    <div className="space-y-3 my-4">
+                      {(local.hero.timelineItems || []).map((item, i) => (
+                        <div key={item.id} className={nestedCardCls}>
+                          <div className="flex justify-between items-center gap-2">
+                            <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                              Timeline Row {i + 1}
+                            </span>
+                            <Pill
+                              variant="danger"
+                              onClick={() =>
+                                setLocal((p) => ({
+                                  ...p,
+                                  hero: {
+                                    ...p.hero,
+                                    timelineItems: p.hero.timelineItems.filter((_, idx) => idx !== i),
+                                  },
+                                }))
+                              }
+                            >
+                              ✕ Remove
+                            </Pill>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <Field
+                              label="Date / Period"
+                              value={item.period}
+                              onChange={(v) => {
+                                const arr = local.hero.timelineItems.map((row, idx) =>
+                                  idx === i ? { ...row, period: v } : row
+                                );
+                                upSection('hero', 'timelineItems', arr);
+                              }}
+                            />
+                            <Field
+                              label="Role / Prefix (Bold)"
+                              value={item.titlePrefix}
+                              onChange={(v) => {
+                                const arr = local.hero.timelineItems.map((row, idx) =>
+                                  idx === i ? { ...row, titlePrefix: v } : row
+                                );
+                                upSection('hero', 'timelineItems', arr);
+                              }}
+                            />
+                          </div>
+                          <Field
+                            label="Details (use {link} where the inline link goes)"
+                            value={item.details}
+                            onChange={(v) => {
+                              const arr = local.hero.timelineItems.map((row, idx) =>
+                                idx === i ? { ...row, details: v } : row
+                              );
+                              upSection('hero', 'timelineItems', arr);
+                            }}
+                          />
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                            <Field
+                              label="Inline Link Label (Optional)"
+                              value={item.linkLabel || ''}
+                              onChange={(v) => {
+                                const arr = local.hero.timelineItems.map((row, idx) =>
+                                  idx === i ? { ...row, linkLabel: v } : row
+                                );
+                                upSection('hero', 'timelineItems', arr);
+                              }}
+                            />
+                            <Field
+                              label="Inline Link URL"
+                              value={item.linkUrl || ''}
+                              onChange={(v) => {
+                                const arr = local.hero.timelineItems.map((row, idx) =>
+                                  idx === i ? { ...row, linkUrl: v } : row
+                                );
+                                upSection('hero', 'timelineItems', arr);
+                              }}
+                            />
+                            <label className="flex items-center gap-2 text-xs text-[#A1A1AA] pb-2.5 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(item.linkInternal)}
+                                onChange={(e) => {
+                                  const arr = local.hero.timelineItems.map((row, idx) =>
+                                    idx === i ? { ...row, linkInternal: e.target.checked } : row
+                                  );
+                                  upSection('hero', 'timelineItems', arr);
+                                }}
+                                className="rounded border-white/20 bg-[#18181B]"
+                              />
+                              <span>Internal route (/page)</span>
+                            </label>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        upSection('hero', 'timelineItems', [
+                          ...(local.hero.timelineItems || []),
+                          {
+                            id: `tl-${Date.now()}`,
+                            period: '2026',
+                            titlePrefix: 'Role',
+                            details: 'at Organization.',
+                          },
+                        ])
+                      }
+                      className="w-full py-3 rounded-lg border border-dashed border-white/15 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] hover:border-[#E07A5F]/50 transition-colors cursor-pointer"
+                    >
+                      + Add Timeline Row
+                    </button>
+                  </div>
+
+                  {/* Bottom Chat CTA Strip */}
+                  <div className={`${cardCls} p-4 sm:p-6`}>
+                    <SectionHeading>Bottom Home CTA Strip</SectionHeading>
+                    {field('hero', 'homeCtaHeading', 'Heading')}
+                    {field('hero', 'homeCtaSubtitle', 'Subtitle')}
+                    {field('hero', 'homeCtaButtonText', 'Button Text')}
+                  </div>
+                </div>
+              )}
+
+              {/* ── SIDEBAR & INTERACTIVE WIDGETS ── */}
+              {tab === 'shell' && (
+                <div className="space-y-5">
+                  <div className={`${cardCls} p-4 sm:p-6`}>
+                    <SectionHeading>Sidebar &amp; Mobile Header</SectionHeading>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                      {field('siteShell', 'brandHandle', 'Domain / Handle')}
+                      {field('siteShell', 'brandTagline', 'Tagline Below Domain')}
+                    </div>
+                    {field('siteShell', 'sidebarBio', 'Sidebar Intro Bio', true, 3)}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {field('siteShell', 'quickJumpLabel', 'Command Palette Button Label')}
+                      {field('siteShell', 'resumeLinkLabel', 'Sidebar Résumé Link Text')}
+                    </div>
+                  </div>
+
+                  <div className={`${cardCls} p-4 sm:p-6`}>
+                    <SectionHeading>Interactive Sunflower, Tux &amp; Memes</SectionHeading>
+                    <div className="flex flex-wrap gap-5 mb-5">
+                      <label className="flex items-center gap-2 text-xs text-[#F4F4F5] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={local.widgets.enableTux}
+                          onChange={(e) => upSection('widgets', 'enableTux', e.target.checked)}
+                          className="rounded border-white/20 bg-[#18181B]"
                         />
-                        <span className="text-xs text-[#A1A1AA]">Avatar preview</span>
-                      </div>
-                    )}
+                        <span>Show Shoulder Tux Peek</span>
+                      </label>
+                      <label className="flex items-center gap-2 text-xs text-[#F4F4F5] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={local.widgets.enableSunflower}
+                          onChange={(e) => upSection('widgets', 'enableSunflower', e.target.checked)}
+                          className="rounded border-white/20 bg-[#18181B]"
+                        />
+                        <span>Show Wind Sunflower</span>
+                      </label>
+                      <label className="flex items-center gap-2 text-xs text-[#F4F4F5] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={local.widgets.enableMemePopups}
+                          onChange={(e) => upSection('widgets', 'enableMemePopups', e.target.checked)}
+                          className="rounded border-white/20 bg-[#18181B]"
+                        />
+                        <span>Show Random Linux Memes</span>
+                      </label>
+                    </div>
+
+                    <Field
+                      label="Sunflower Final Stage Water Guide (Stage 4)"
+                      value={local.widgets.sunflowerStage4Prompt}
+                      placeholder="feeling thirsty — tap droplet for rain"
+                      onChange={(v) => upSection('widgets', 'sunflowerStage4Prompt', v)}
+                    />
+                    <Field
+                      label="Tux Multi-Language Greetings (one greeting per line)"
+                      value={(local.widgets.tuxGreetings || []).join('\n')}
+                      textarea
+                      rows={7}
+                      onChange={(v) =>
+                        upSection(
+                          'widgets',
+                          'tuxGreetings',
+                          v
+                            .split('\n')
+                            .map((s) => s.trim())
+                            .filter(Boolean)
+                        )
+                      }
+                    />
                   </div>
                 </div>
               )}
@@ -486,6 +716,7 @@ export const AdminPanel: React.FC = () => {
               {tab === 'about' && (
                 <div className="space-y-5">
                   <div className={`${cardCls} p-4 sm:p-6`}>
+                    {field('about', 'heading', 'Page Heading')}
                     {field('about', 'bio1', 'Bio Paragraph 1', true, 4)}
                     {field('about', 'bio2', 'Bio Paragraph 2', true, 3)}
                     <SectionHeading>FOSSGCEE Card</SectionHeading>
@@ -567,6 +798,22 @@ export const AdminPanel: React.FC = () => {
               {tab === 'contact' && (
                 <div className="space-y-5">
                   <div className={`${cardCls} p-4 sm:p-6`}>
+                    <SectionHeading>Contact Page Headings &amp; Form Copy</SectionHeading>
+                    {field('pages', 'contactHeading', 'Page Heading')}
+                    {field('pages', 'contactSubheading', 'Page Subheading', true, 2)}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                      {field('pages', 'contactChannelsHeading', 'Channels Section Title')}
+                      {field('pages', 'contactFormHeading', 'Direct Message Form Title')}
+                    </div>
+                    {field('pages', 'contactFormSubheading', 'Form Subtitle')}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {field('pages', 'contactSubmitLabel', 'Submit Button Label')}
+                      {field('pages', 'contactPrivacyNote', 'Privacy Note Below Form')}
+                    </div>
+                  </div>
+
+                  <div className={`${cardCls} p-4 sm:p-6`}>
+                    <SectionHeading>Primary Channels &amp; QR Codes</SectionHeading>
                     {field('contact', 'email', 'Email Address')}
                     <Field
                       label="Email QR Code Image/Data URL (Optional)"
@@ -691,6 +938,10 @@ export const AdminPanel: React.FC = () => {
                   {field('meta', 'siteTitle', 'Browser Tab Title')}
                   {field('meta', 'metaDescription', 'Meta Description', true, 3)}
                   {field('meta', 'keywords', 'Keywords (comma separated)', true, 2)}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                    {field('meta', 'siteUrl', 'Canonical Site URL')}
+                    {field('meta', 'siteName', 'OG Site Name')}
+                  </div>
                 </div>
               )}
 
@@ -795,6 +1046,11 @@ export const AdminPanel: React.FC = () => {
               {/* ── SKILLS ── */}
               {tab === 'skills' && (
                 <div className="space-y-4">
+                  <div className={`${cardCls} p-4 sm:p-5`}>
+                    <SectionHeading>Skills Page Header</SectionHeading>
+                    {field('pages', 'skillsHeading', 'Heading')}
+                    {field('pages', 'skillsSubheading', 'Subheading', true, 2)}
+                  </div>
                   {local.skillCategories.map((cat, ci) => (
                     <div key={cat.id} className={`${cardCls} p-4 sm:p-5`}>
                       <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 mb-4">
@@ -903,7 +1159,16 @@ export const AdminPanel: React.FC = () => {
               {/* ── EXPERIENCE ── */}
               {tab === 'experience' && (
                 <div className="space-y-4">
-                  <SectionHeading>Experience</SectionHeading>
+                  <div className={`${cardCls} p-4 sm:p-5`}>
+                    <SectionHeading>Experience Page Header &amp; Titles</SectionHeading>
+                    {field('pages', 'experienceHeading', 'Page Heading')}
+                    {field('pages', 'experienceSubheading', 'Page Subheading', true, 2)}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {field('pages', 'experienceSectionTitle', 'Experience Section Title')}
+                      {field('pages', 'educationSectionTitle', 'Education Section Title')}
+                    </div>
+                  </div>
+                  <SectionHeading>Experience Entries</SectionHeading>
                   {local.experience.map((exp, i) => (
                     <div key={exp.id} className={`${cardCls} p-4 sm:p-5`}>
                       <div className="flex justify-between items-center mb-4 gap-2">
@@ -962,6 +1227,14 @@ export const AdminPanel: React.FC = () => {
               {/* ── PROJECTS ── */}
               {tab === 'projects' && (
                 <div className="space-y-4">
+                  <div className={`${cardCls} p-4 sm:p-5`}>
+                    <SectionHeading>Projects Section Copy</SectionHeading>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                      {field('pages', 'projectsHeading', 'Heading')}
+                      {field('pages', 'projectsViewAllLabel', 'Home "View all" Link Label')}
+                    </div>
+                    {field('pages', 'projectsSubheading', 'Subheading', true, 2)}
+                  </div>
                   {local.projects.map((proj, i) => (
                     <details key={proj.id} className={`${cardCls} group`}>
                       <summary className="flex items-center justify-between gap-3 p-4 sm:p-5 cursor-pointer list-none">
@@ -1044,15 +1317,47 @@ export const AdminPanel: React.FC = () => {
                         />
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <Field
-                            label="Live Demo URL"
+                            label="Live Demo / APK Release URL"
                             value={proj.liveDemo}
                             onChange={(v) => setLocal((p) => ({ ...p, projects: p.projects.map((pr, idx) => idx === i ? { ...pr, liveDemo: v } : pr) }))}
                           />
                           <Field
-                            label="GitHub URL"
+                            label="GitHub / Source URL"
                             value={proj.githubRepo}
                             onChange={(v) => setLocal((p) => ({ ...p, projects: p.projects.map((pr, idx) => idx === i ? { ...pr, githubRepo: v } : pr) }))}
                           />
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <Field
+                            label="Project Logo URL (Optional)"
+                            value={proj.logo || ''}
+                            placeholder="https://... or imported asset"
+                            onChange={(v) => setLocal((p) => ({ ...p, projects: p.projects.map((pr, idx) => idx === i ? { ...pr, logo: convertDriveLink(v) } : pr) }))}
+                          />
+                          <div className="mb-4 last:mb-0 min-w-0">
+                            <label className={labelCls}>Logo Surface Style</label>
+                            <select
+                              value={proj.logoSurface || 'light'}
+                              onChange={(e) =>
+                                setLocal((p) => ({
+                                  ...p,
+                                  projects: p.projects.map((pr, idx) =>
+                                    idx === i
+                                      ? {
+                                          ...pr,
+                                          logoSurface: e.target.value as 'light' | 'dark' | 'flush',
+                                        }
+                                      : pr
+                                  ),
+                                }))
+                              }
+                              className={inputCls}
+                            >
+                              <option value="light">Light Matte Tile</option>
+                              <option value="dark">Dark Matte Tile</option>
+                              <option value="flush">Flush Borderless</option>
+                            </select>
+                          </div>
                         </div>
                         <Field
                           label="Thumbnail URL"

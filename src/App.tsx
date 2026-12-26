@@ -5,6 +5,7 @@ import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
 import { CommandPalette } from './components/CommandPalette';
 import { MemePopup } from './components/MemePopup';
+import { WindSunflower } from './components/WindSunflower';
 import { ThemeContext } from './context/ThemeContext';
 import { useCMS } from './cms/CMSContext';
 
@@ -30,6 +31,7 @@ const ScrollToTop: React.FC = () => {
 
 const HomePage: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
+  const { cmsData } = useCMS();
   const isDark = theme === 'dark';
 
   return (
@@ -51,10 +53,10 @@ const HomePage: React.FC = () => {
             />
             <div>
               <h2 className="text-xl sm:text-2xl font-extrabold font-display tracking-tight text-[var(--text)]">
-                Want to chat about Linux or AI?
+                {cmsData.hero.homeCtaHeading}
               </h2>
               <p className="text-sm text-[var(--text-muted)] mt-1">
-                Reach out via email, handles, or QR codes.
+                {cmsData.hero.homeCtaSubtitle}
               </p>
             </div>
           </div>
@@ -63,7 +65,7 @@ const HomePage: React.FC = () => {
             to="/contact"
             className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--text)] text-[var(--bg)] hover:opacity-90 transition-opacity shrink-0"
           >
-            Get in touch
+            {cmsData.hero.homeCtaButtonText}
           </Link>
         </div>
       </section>
@@ -140,8 +142,8 @@ const MainPortfolio: React.FC = () => {
         <meta property="og:title" content={cmsData.meta.siteTitle} />
         <meta property="og:description" content={cmsData.meta.metaDescription} />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://bharath.is-cool.dev" />
-        <meta property="og:site_name" content="Bharath Kumar P Portfolio" />
+        <meta property="og:url" content={cmsData.meta.siteUrl || 'https://bharath.is-cool.dev'} />
+        <meta property="og:site_name" content={cmsData.meta.siteName || `${cmsData.hero.name} Portfolio`} />
         <meta property="og:image" content="https://bharath.is-cool.dev/og-image.png" />
 
         <meta name="twitter:card" content="summary_large_image" />
@@ -180,8 +182,9 @@ const MainPortfolio: React.FC = () => {
       </main>
 
       <Footer />
+      {cmsData.widgets.enableSunflower && <WindSunflower />}
       <CommandPalette isOpen={paletteOpen} onClose={() => setPaletteOpen(false)} />
-      <MemePopup />
+      {cmsData.widgets.enableMemePopups && <MemePopup />}
     </div>
   );
 };

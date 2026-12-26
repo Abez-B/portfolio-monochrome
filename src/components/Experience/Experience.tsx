@@ -13,10 +13,10 @@ const Experience: React.FC = () => {
       <div className="max-w-5xl mx-auto">
         <div className="mb-8 sm:mb-10">
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2 font-display text-[var(--text)]">
-            Experience &amp; Education
+            {cmsData.pages.experienceHeading}
           </h1>
           <p className="text-[var(--text-muted)] text-sm sm:text-base max-w-2xl text-balance">
-            Engineering leadership, open-source community building, and undergraduate computer science foundations.
+            {cmsData.pages.experienceSubheading}
           </p>
         </div>
 
@@ -24,7 +24,7 @@ const Experience: React.FC = () => {
           {experienceData.length > 0 && (
             <div>
               <h2 className="text-lg sm:text-xl font-bold mb-4 font-display tracking-tight text-[var(--text)]">
-                Experience &amp; Leadership
+                {cmsData.pages.experienceSectionTitle}
               </h2>
               <div className="border-t border-[var(--border)]">
                 {experienceData.map((item, index) => (
@@ -58,7 +58,7 @@ const Experience: React.FC = () => {
           {educationData.length > 0 && (
             <div>
               <h2 className="text-lg sm:text-xl font-bold mb-4 font-display tracking-tight text-[var(--text)]">
-                Education
+                {cmsData.pages.educationSectionTitle}
               </h2>
               <div className="border-t border-[var(--border)]">
                 {educationData.map((item, index) => (

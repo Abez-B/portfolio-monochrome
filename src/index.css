@@ -37,6 +37,8 @@ code, .font-mono, pre {
   --text: #18181B;
   --text-muted: #52525B;
   --accent: #B84A2E;
+  --sunflower-filter: sepia(0.16) hue-rotate(-11deg) saturate(0.78) brightness(0.94) contrast(0.96);
+  --sunflower-opacity: 0.48;
 }
 
 .dark {
@@ -48,6 +50,59 @@ code, .font-mono, pre {
   --text: #F4F4F5;
   --text-muted: #A1A1AA;
   --accent: #E07A5F;
+  --sunflower-filter: sepia(0.20) hue-rotate(-10deg) saturate(0.76) brightness(0.76) contrast(1.06);
+  --sunflower-opacity: 0.54;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --sunflower-opacity: 0.54;
+  }
+  .dark {
+    --sunflower-opacity: 0.60;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --sunflower-opacity: 0.60;
+  }
+  .dark {
+    --sunflower-opacity: 0.66;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --sunflower-opacity: 0.70;
+  }
+  .dark {
+    --sunflower-opacity: 0.75;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --sunflower-opacity: 0.78;
+  }
+  .dark {
+    --sunflower-opacity: 0.82;
+  }
+}
+
+.sunflower-canvas-mask {
+  -webkit-mask-image: radial-gradient(
+    ellipse 96% 96% at 72% 78%,
+    #000 66%,
+    rgba(0, 0, 0, 0.72) 86%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 96% 96% at 72% 78%,
+    #000 66%,
+    rgba(0, 0, 0, 0.72) 86%,
+    transparent 100%
+  );
 }
 
 /* Flat matte editorial canvas */

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import portraitCutout from '../../assets/images/portrait-cutout.png';
 import { CuteTuxPeek } from './CuteTuxPeek';
+import { useCMS } from '../../cms/CMSContext';
 
 interface HeroPortrait3DProps {
   avatarUrl?: string;
@@ -14,6 +15,7 @@ const HeroPortrait3D: React.FC<HeroPortrait3DProps> = ({
   avatarUrl,
   alt = 'Bharath Kumar P',
 }) => {
+  const { cmsData } = useCMS();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -74,7 +76,7 @@ const HeroPortrait3D: React.FC<HeroPortrait3DProps> = ({
   return (
     <div
       ref={containerRef}
-      className="relative w-full max-w-[230px] sm:max-w-[260px] mx-auto select-none"
+      className="relative w-full max-w-[230px] sm:max-w-[260px] mx-auto md:-translate-x-16 lg:-translate-x-24 xl:-translate-x-28 select-none"
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
@@ -94,10 +96,12 @@ const HeroPortrait3D: React.FC<HeroPortrait3DProps> = ({
               : 'transform 450ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
-        {/* Official Linux Tux popping out from behind Bharath's back/shoulder (z-0 behind cutout) */}
-        <div className="absolute top-[30%] right-[-14%] sm:top-[28%] sm:right-[-20%] z-0">
-          <CuteTuxPeek isInView={isInView} />
-        </div>
+        {/* Official Linux Tux peeking up from behind Bharath's right hand & laptop (z-0 behind cutout) */}
+        {cmsData.widgets.enableTux && (
+          <div className="absolute top-[42%] left-[11%] sm:top-[42%] sm:left-[12%] z-0">
+            <CuteTuxPeek isInView={isInView} greetings={cmsData.widgets.tuxGreetings} />
+          </div>
+        )}
 
         {/* Pure transparent cutout of Bharath (no card, no border, no text) */}
         <img

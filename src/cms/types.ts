@@ -1,12 +1,35 @@
+export interface TimelineEntry {
+  id: string;
+  period: string;
+  titlePrefix: string;
+  linkLabel?: string;
+  linkUrl?: string;
+  linkInternal?: boolean;
+  details: string;
+}
+
 export interface HeroData {
   name: string;
+  greetingHeading: string;
+  tagline: string;
+  introBeforeLink: string;
+  introLinkLabel: string;
+  introLinkUrl: string;
+  introAfterLink: string;
   title: string;
   subtitle: string;
   statusBadge?: string;
   ctaText: string;
   ctaTarget: string;
+  secondaryCtaLabel: string;
+  resumeLabel: string;
   resumeUrl?: string;
   avatarUrl?: string;
+  timelineHeading: string;
+  timelineItems: TimelineEntry[];
+  homeCtaHeading: string;
+  homeCtaSubtitle: string;
+  homeCtaButtonText: string;
 }
 
 export interface AboutSectionItem {
@@ -17,6 +40,7 @@ export interface AboutSectionItem {
 }
 
 export interface AboutData {
+  heading: string;
   bio1: string;
   bio2: string;
   fossgceeTitle: string;
@@ -111,6 +135,8 @@ export interface MetaData {
   siteTitle: string;
   metaDescription: string;
   keywords: string;
+  siteUrl?: string;
+  siteName?: string;
 }
 
 export interface NavLink {
@@ -118,9 +144,47 @@ export interface NavLink {
   to: string;
 }
 
+export interface SiteShellData {
+  brandHandle: string;
+  brandTagline: string;
+  sidebarBio: string;
+  quickJumpLabel: string;
+  resumeLinkLabel: string;
+}
+
+export interface PagesCopyData {
+  skillsHeading: string;
+  skillsSubheading: string;
+  projectsHeading: string;
+  projectsSubheading: string;
+  projectsViewAllLabel: string;
+  experienceHeading: string;
+  experienceSubheading: string;
+  experienceSectionTitle: string;
+  educationSectionTitle: string;
+  contactHeading: string;
+  contactSubheading: string;
+  contactChannelsHeading: string;
+  contactFormHeading: string;
+  contactFormSubheading: string;
+  contactSubmitLabel: string;
+  contactPrivacyNote: string;
+}
+
+export interface WidgetsData {
+  enableTux: boolean;
+  tuxGreetings: string[];
+  enableSunflower: boolean;
+  sunflowerStage4Prompt: string;
+  enableMemePopups: boolean;
+}
+
 export interface CMSData {
+  siteShell: SiteShellData;
   hero: HeroData;
   about: AboutData;
+  pages: PagesCopyData;
+  widgets: WidgetsData;
   skillCategories: SkillCategory[];
   projects: Project[];
   experience: ExperienceItem[];

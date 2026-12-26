@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Download } from 'lucide-react';
 import { useCMS } from '../../cms/CMSContext';
 import ProjectVisual from './ProjectVisual';
 
@@ -50,6 +50,7 @@ const ProjectDetail: React.FC = () => {
   const role = cleanField(project.role);
   const timeframe = cleanField(project.timeframe);
   const hasLiveDemo = Boolean(project.liveDemo && project.liveDemo !== '#');
+  const isApkDownload = hasLiveDemo && /\.apk(?:$|[?#])/i.test(project.liveDemo);
   const hasGithubRepo = Boolean(project.githubRepo && project.githubRepo !== '#');
 
   const sections = [
@@ -115,8 +116,12 @@ const ProjectDetail: React.FC = () => {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] rounded-lg text-xs font-bold bg-[var(--text)] text-[var(--bg)] hover:opacity-90 transition-opacity"
                 >
-                  <span>Live Deployment</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isApkDownload ? 'Download APK' : 'Live Deployment'}</span>
+                  {isApkDownload ? (
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : (
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
                 </a>
               )}
               {hasGithubRepo && (
@@ -225,8 +230,12 @@ const ProjectDetail: React.FC = () => {
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-between px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-[var(--text)] text-[var(--bg)] hover:opacity-90 transition-opacity"
                   >
-                    <span>Live Deployment</span>
-                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                    <span>{isApkDownload ? 'Download APK' : 'Live Deployment'}</span>
+                    {isApkDownload ? (
+                      <Download className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                    )}
                   </a>
                 )}
                 {hasGithubRepo && (

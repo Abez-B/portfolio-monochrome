@@ -4,9 +4,38 @@ import { useReducedMotion } from 'framer-motion';
 
 import HeroPortrait3D from './HeroPortrait3D';
 import { useCMS } from '../../cms/CMSContext';
+import { TimelineEntry } from '../../cms/types';
 
 const TERRACOTTA_LINK_CLASS =
   'font-medium text-[var(--accent)] underline underline-offset-4 decoration-[var(--accent)]/60 hover:decoration-current transition-colors';
+
+const renderTimelineDetails = (item: TimelineEntry) => {
+  if (!item.linkLabel || !item.linkUrl || !item.details.includes('{link}')) {
+    return item.details;
+  }
+  const [before, after] = item.details.split('{link}');
+  const linkEl = item.linkInternal ? (
+    <Link to={item.linkUrl} className={TERRACOTTA_LINK_CLASS}>
+      {item.linkLabel}
+    </Link>
+  ) : (
+    <a
+      href={item.linkUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={TERRACOTTA_LINK_CLASS}
+    >
+      {item.linkLabel}
+    </a>
+  );
+  return (
+    <>
+      {before}
+      {linkEl}
+      {after}
+    </>
+  );
+};
 
 const Hero: React.FC = () => {
   const { cmsData } = useCMS();
@@ -31,27 +60,29 @@ const Hero: React.FC = () => {
     >
       <div className="max-w-5xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center">
-          {/* Left Editorial Intro — Simple & Human */}
+          {/* Left Editorial Intro — Editable via CMS */}
           <div className="md:col-span-7 text-left">
             <h1 className="text-4xl sm:text-5xl md:text-[3.25rem] font-extrabold leading-[1.08] tracking-tight font-display text-balance mb-3 text-[var(--text)]">
-              Hey, I&apos;m Bharath!
+              {hero.greetingHeading}
             </h1>
 
             <p className="text-lg sm:text-xl md:text-2xl font-medium text-[var(--text)] leading-snug mb-3 text-balance">
-              I love Linux and AI.
+              {hero.tagline}
             </p>
 
             <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed max-w-lg mb-6 sm:mb-7">
-              Final-year IT student at GCE Erode &amp; incoming AI Engineering Intern at{' '}
-              <a
-                href="https://www.finequs.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={TERRACOTTA_LINK_CLASS}
-              >
-                Finequs
-              </a>
-              . Building AI pipelines and open-source Linux tools.
+              {hero.introBeforeLink}
+              {hero.introLinkLabel && hero.introLinkUrl && (
+                <a
+                  href={hero.introLinkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={TERRACOTTA_LINK_CLASS}
+                >
+                  {hero.introLinkLabel}
+                </a>
+              )}
+              {hero.introAfterLink}
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
@@ -60,7 +91,7 @@ const Hero: React.FC = () => {
                 onClick={handleExploreProjects}
                 className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg text-sm font-semibold bg-[var(--text)] text-[var(--bg)] hover:opacity-90 transition-opacity"
               >
-                Explore projects
+                {hero.ctaText}
               </button>
 
               {hero.resumeUrl && (
@@ -70,73 +101,54 @@ const Hero: React.FC = () => {
                   rel="noopener noreferrer"
                   className="editorial-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg text-sm font-semibold"
                 >
-                  Résumé
+                  {hero.resumeLabel}
                 </a>
               )}
 
-              <Link
-                to="/contact"
-                className="editorial-link px-1.5 py-2 text-sm font-semibold"
-              >
-                Contact
-              </Link>
+              {hero.secondaryCtaLabel && (
+                <Link
+                  to="/contact"
+                  className="editorial-link px-1.5 py-2 text-sm font-semibold"
+                >
+                  {hero.secondaryCtaLabel}
+                </Link>
+              )}
             </div>
           </div>
 
-          {/* Right Portrait Cutout + 10s Tux */}
+          {/* Right Portrait Cutout + Shoulder/Hand Tux */}
           <div className="md:col-span-5 flex flex-col items-center">
             <HeroPortrait3D avatarUrl={hero.avatarUrl} alt={hero.name} />
           </div>
         </div>
 
         {/* Short Timeline */}
-        <div className="mt-8 md:mt-14 pt-6 md:pt-8 border-t border-[var(--border)]">
-          <h2 className="text-lg sm:text-xl font-bold tracking-tight font-display mb-4 text-[var(--text)]">
-            A brief timeline
-          </h2>
+        {hero.timelineItems && hero.timelineItems.length > 0 && (
+          <div className="mt-8 md:mt-14 pt-6 md:pt-8 border-t border-[var(--border)]">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight font-display mb-4 text-[var(--text)]">
+              {hero.timelineHeading}
+            </h2>
 
-          <ul className="divide-y divide-[var(--border)]">
-            <li className="py-3 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6">
-              <span className="font-mono text-xs sm:text-sm tabular-nums text-[var(--text-muted)] sm:w-36 shrink-0 whitespace-nowrap">
-                Dec 2026–Mar 2027
-              </span>
-              <p className="text-sm sm:text-base text-[var(--text-muted)]">
-                <strong className="font-semibold text-[var(--text)]">AI Engineering Intern</strong> at{' '}
-                <a
-                  href="https://www.finequs.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={TERRACOTTA_LINK_CLASS}
+            <ul className="divide-y divide-[var(--border)]">
+              {hero.timelineItems.map((item) => (
+                <li
+                  key={item.id}
+                  className="py-3 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6"
                 >
-                  Finequs
-                </a>
-                {' '}(Flocamo, Chennai).
-              </p>
-            </li>
-
-            <li className="py-3 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6">
-              <span className="font-mono text-xs sm:text-sm tabular-nums text-[var(--text-muted)] sm:w-36 shrink-0 whitespace-nowrap">
-                Jun–Jul 2026
-              </span>
-              <p className="text-sm sm:text-base text-[var(--text-muted)]">
-                <strong className="font-semibold text-[var(--text)]">Junior AI Engineer Intern</strong> at Techedusy (SIGMA offline voice AI).
-              </p>
-            </li>
-
-            <li className="py-3 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6">
-              <span className="font-mono text-xs sm:text-sm tabular-nums text-[var(--text-muted)] sm:w-36 shrink-0 whitespace-nowrap">
-                2024–now
-              </span>
-              <p className="text-sm sm:text-base text-[var(--text-muted)]">
-                <strong className="font-semibold text-[var(--text)]">FOSS Club Lead</strong> at GCE Erode —{' '}
-                <Link to="/experience" className={TERRACOTTA_LINK_CLASS}>
-                  more experience
-                </Link>
-                .
-              </p>
-            </li>
-          </ul>
-        </div>
+                  <span className="font-mono text-xs sm:text-sm tabular-nums text-[var(--text-muted)] sm:w-36 shrink-0 whitespace-nowrap">
+                    {item.period}
+                  </span>
+                  <p className="text-sm sm:text-base text-[var(--text-muted)]">
+                    <strong className="font-semibold text-[var(--text)]">
+                      {item.titlePrefix}
+                    </strong>{' '}
+                    {renderTimelineDetails(item)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </section>
   );

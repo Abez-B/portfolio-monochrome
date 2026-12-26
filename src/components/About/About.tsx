@@ -23,7 +23,7 @@ const About: React.FC<AboutProps> = ({ hidePortrait = false }) => {
           {/* Left Editorial Prose */}
           <div className="md:col-span-7 space-y-5">
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-display">
-              About Me
+              {about.heading}
             </h1>
 
             <p className="text-[var(--text)] text-base sm:text-lg leading-relaxed max-w-[65ch]">

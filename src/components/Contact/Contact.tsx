@@ -337,7 +337,7 @@ const Contact: React.FC = () => {
           _subject: `New Portfolio Message from ${formData.name || 'Visitor'}`,
           _template: 'table',
           _captcha: 'false',
-          _autoresponse: `Thank you for reaching out! I have received your message and will respond as soon as possible.\n\nBest regards,\nBharath Kumar P\nhttps://bharath.is-cool.dev`,
+          _autoresponse: `Thank you for reaching out! I have received your message and will respond as soon as possible.\n\nBest regards,\n${cmsData.hero.name}\n${cmsData.meta.siteUrl || 'https://bharath.is-cool.dev'}`,
         }),
       });
 
@@ -367,10 +367,10 @@ const Contact: React.FC = () => {
       <div className="max-w-5xl mx-auto">
         <div className="mb-6 sm:mb-10">
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2 font-display">
-            Get in Touch
+            {cmsData.pages.contactHeading}
           </h1>
           <p className="text-[var(--text-muted)] text-sm sm:text-base max-w-2xl text-balance">
-            Connect directly across any of the channels below, inspect a QR code, or send a message.
+            {cmsData.pages.contactSubheading}
           </p>
         </div>
 
@@ -380,7 +380,7 @@ const Contact: React.FC = () => {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-lg font-bold tracking-tight font-display text-[var(--text)]">
-                  Connect &amp; QR Inspector
+                  {cmsData.pages.contactChannelsHeading}
                 </h2>
                 <span className="font-mono text-xs text-[var(--text-muted)]">
                   {platforms.length} channels
@@ -513,10 +513,10 @@ const Contact: React.FC = () => {
           <div className="lg:col-span-5 lg:border-l lg:border-[var(--border)] lg:pl-10">
             <div className="mb-5">
               <h2 className="text-lg font-bold font-display mb-1">
-                Direct Message
+                {cmsData.pages.contactFormHeading}
               </h2>
               <p className="text-xs sm:text-sm text-[var(--text-muted)] text-balance">
-                Prefer email? Send a note directly and I&apos;ll reply as soon as possible.
+                {cmsData.pages.contactFormSubheading}
               </p>
             </div>
 
@@ -541,7 +541,7 @@ const Contact: React.FC = () => {
               </div>
             ) : (
               <form ref={formRef} onSubmit={sendEmail} className="space-y-4">
-                <input type="hidden" name="to_name" value="Bharath" />
+                <input type="hidden" name="to_name" value={cmsData.hero.name} />
                 <input type="hidden" name="from_name" value={formData.name} />
                 <input type="hidden" name="from_email" value={formData.email} />
 
@@ -640,13 +640,11 @@ const Contact: React.FC = () => {
                   disabled={isSubmitting}
                   className="w-full font-bold py-3 px-5 rounded-lg transition-opacity disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm tracking-wide bg-[var(--text)] text-[var(--bg)] hover:opacity-90"
                 >
-                  {isSubmitting ? 'Sending...' : 'Send Message'}
+                  {isSubmitting ? 'Sending...' : cmsData.pages.contactSubmitLabel}
                 </button>
 
                 <p className="text-[11px] text-[var(--text-muted)] leading-relaxed pt-1">
-                  Messages are delivered directly to {contact.email} via EmailJS /
-                  FormSubmit. This site does not use third-party analytics or
-                  tracking cookies.
+                  {cmsData.pages.contactPrivacyNote} ({contact.email})
                 </p>
               </form>
             )}

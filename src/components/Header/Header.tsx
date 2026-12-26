@@ -82,17 +82,17 @@ const Header: React.FC<HeaderProps> = ({
               className="flex flex-col items-start min-w-0 group"
             >
               <span className="font-mono text-[13px] font-semibold leading-tight tracking-tight text-[var(--text)] whitespace-nowrap group-hover:text-[var(--accent)] transition-colors">
-                bharath.is-cool.dev
+                {cmsData.siteShell.brandHandle}
               </span>
               <span className="font-mono text-[11px] text-[var(--text-muted)] tracking-tight mt-0.5 whitespace-nowrap">
-                Yes I&apos;m cool lol 😉
+                {cmsData.siteShell.brandTagline}
               </span>
             </Link>
             <ThemeToggle />
           </div>
 
           <p className="mt-4 text-[13px] leading-relaxed text-[var(--text-muted)]">
-            Wanna play a game of Fortnite and chat about Linux, AI, or literally any tech topic? Always down — let&apos;s connect.
+            {cmsData.siteShell.sidebarBio}
           </p>
 
           <nav aria-label="Primary" className="mt-7">
@@ -137,7 +137,7 @@ const Header: React.FC<HeaderProps> = ({
             >
               <span className="inline-flex items-center gap-2">
                 <Search className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Quick jump</span>
+                <span>{cmsData.siteShell.quickJumpLabel}</span>
               </span>
               <kbd className="text-[11px] opacity-80">⌘K</kbd>
             </button>
@@ -183,7 +183,7 @@ const Header: React.FC<HeaderProps> = ({
               rel="noopener noreferrer"
               className="editorial-link font-mono text-xs font-medium shrink-0"
             >
-              Résumé ↗
+              {cmsData.siteShell.resumeLinkLabel}
             </a>
           )}
         </div>
@@ -194,10 +194,10 @@ const Header: React.FC<HeaderProps> = ({
         <nav aria-label="Primary mobile" className="px-4 h-14 flex items-center justify-between gap-2">
           <Link to="/" onClick={closeMobileMenu} className="flex flex-col items-start min-w-0">
             <span className="font-mono text-[13px] font-semibold leading-tight tracking-tight text-[var(--text)] truncate max-w-full">
-              bharath.is-cool.dev
+              {cmsData.siteShell.brandHandle}
             </span>
             <span className="font-mono text-[10px] leading-tight text-[var(--text-muted)] truncate max-w-full">
-              Yes I&apos;m cool lol 😉
+              {cmsData.siteShell.brandTagline}
             </span>
           </Link>
 
