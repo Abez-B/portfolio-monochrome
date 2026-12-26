@@ -1,108 +1,144 @@
 import React from 'react';
-import { Link } from 'react-scroll';
-import { motion } from 'framer-motion';
+import { Link, useNavigate } from 'react-router-dom';
+import { useReducedMotion } from 'framer-motion';
 
-import profilePicture from '../../assets/images/profile-picture.jpg';
-import TypingText from './TypingText';
+import HeroPortrait3D from './HeroPortrait3D';
 import { useCMS } from '../../cms/CMSContext';
+
+const TERRACOTTA_LINK_CLASS =
+  'font-medium text-[var(--accent)] underline underline-offset-4 decoration-[var(--accent)]/60 hover:decoration-current transition-colors';
 
 const Hero: React.FC = () => {
   const { cmsData } = useCMS();
   const { hero } = cmsData;
+  const navigate = useNavigate();
+  const shouldReduceMotion = useReducedMotion();
+
+  const handleExploreProjects = () => {
+    const targetId = hero.ctaTarget || 'featured-work';
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: shouldReduceMotion ? 'auto' : 'smooth', block: 'start' });
+    } else {
+      navigate('/projects');
+    }
+  };
 
   return (
-    <motion.section
+    <section
       id="hero"
-      className="text-black dark:text-white min-h-[80vh] py-12 md:py-0 md:min-h-[90vh] flex items-center justify-center px-4 relative z-10"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.8 }}
+      className="text-[var(--text)] pt-3 pb-6 md:pt-12 md:pb-12 px-4 relative z-10"
     >
-      <div className="text-center max-w-3xl mx-auto z-10 w-full">
-        <div className="glass-card p-6 sm:p-12 shadow-2xl relative overflow-hidden border border-black/10 dark:border-white/15">
-          
-          {/* Status Indicator Badge (Pure CSS pulse dot, zero emojis) */}
-          {(hero.statusBadge !== '' && hero.statusBadge !== undefined ? hero.statusBadge : 'Available for Systems & Open Source') && (
-            <motion.div 
-              className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full text-xs font-semibold glass-tag mb-6 shadow-sm"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-glow" />
-              <span className="text-gray-700 dark:text-gray-300 font-mono tracking-tight text-[11px] uppercase">
-                {hero.statusBadge || 'Available for Systems & Open Source'}
-              </span>
-            </motion.div>
-          )}
+      <div className="max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center">
+          {/* Left Editorial Intro — Simple & Human */}
+          <div className="md:col-span-7 text-left">
+            <h1 className="text-4xl sm:text-5xl md:text-[3.25rem] font-extrabold leading-[1.08] tracking-tight font-display text-balance mb-3 text-[var(--text)]">
+              Hey, I&apos;m Bharath!
+            </h1>
 
-          {/* Profile Avatar */}
-          <motion.img
-            src={hero.avatarUrl || profilePicture}
-            alt={hero.name}
-            className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full mx-auto mb-6 object-cover ring-4 ring-black/10 dark:ring-white/20 shadow-2xl"
-            whileHover={{ scale: 1.05 }}
-            transition={{ type: 'spring', stiffness: 300 }}
-          />
+            <p className="text-lg sm:text-xl md:text-2xl font-medium text-[var(--text)] leading-snug mb-3 text-balance">
+              I love Linux and AI.
+            </p>
 
-          <TypingText
-            text={`Hi, I'm ${hero.name.split(' ')[0]}`}
-            className="text-3xl sm:text-5xl md:text-6xl font-extrabold leading-tight mb-3 tracking-tight font-display text-balance"
-          />
-
-          <TypingText
-            text={hero.title}
-            as="h2"
-            className="text-base sm:text-xl md:text-2xl font-bold leading-relaxed mb-4 text-gray-700 dark:text-gray-300 font-mono text-balance"
-          />
-
-          <motion.p
-            className="text-gray-600 dark:text-gray-400 text-sm sm:text-lg md:text-xl mb-8 max-w-xl mx-auto leading-relaxed text-balance"
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 1.2 }}
-          >
-            {hero.subtitle}
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 1.5 }}
-            className="flex flex-wrap gap-4 justify-center"
-          >
-            <Link
-              to={hero.ctaTarget}
-              smooth={true}
-              duration={500}
-              className="inline-flex items-center gap-2 glass-btn px-8 py-3.5 rounded-full text-sm sm:text-base font-bold cursor-pointer shadow-xl hover:scale-105 transition-transform"
-            >
-              <span>{hero.ctaText}</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <polyline points="19 12 12 19 5 12"></polyline>
-              </svg>
-            </Link>
-            {hero.resumeUrl && (
+            <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed max-w-lg mb-6 sm:mb-7">
+              Final-year IT student at GCE Erode &amp; incoming AI Engineering Intern at{' '}
               <a
-                href={hero.resumeUrl}
+                href="https://www.finequs.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 glass-btn px-8 py-3.5 rounded-full text-sm sm:text-base font-bold cursor-pointer shadow-xl hover:scale-105 transition-transform"
+                className={TERRACOTTA_LINK_CLASS}
               >
-                <span>Resume</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
+                Finequs
               </a>
-            )}
-          </motion.div>
+              . Building AI pipelines and open-source Linux tools.
+            </p>
 
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
+              <button
+                type="button"
+                onClick={handleExploreProjects}
+                className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg text-sm font-semibold bg-[var(--text)] text-[var(--bg)] hover:opacity-90 transition-opacity"
+              >
+                Explore projects
+              </button>
+
+              {hero.resumeUrl && (
+                <a
+                  href={hero.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="editorial-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg text-sm font-semibold"
+                >
+                  Résumé
+                </a>
+              )}
+
+              <Link
+                to="/contact"
+                className="editorial-link px-1.5 py-2 text-sm font-semibold"
+              >
+                Contact
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Portrait Cutout + 10s Tux */}
+          <div className="md:col-span-5 flex flex-col items-center">
+            <HeroPortrait3D avatarUrl={hero.avatarUrl} alt={hero.name} />
+          </div>
+        </div>
+
+        {/* Short Timeline */}
+        <div className="mt-8 md:mt-14 pt-6 md:pt-8 border-t border-[var(--border)]">
+          <h2 className="text-lg sm:text-xl font-bold tracking-tight font-display mb-4 text-[var(--text)]">
+            A brief timeline
+          </h2>
+
+          <ul className="divide-y divide-[var(--border)]">
+            <li className="py-3 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6">
+              <span className="font-mono text-xs sm:text-sm tabular-nums text-[var(--text-muted)] sm:w-36 shrink-0 whitespace-nowrap">
+                Dec 2026–Mar 2027
+              </span>
+              <p className="text-sm sm:text-base text-[var(--text-muted)]">
+                <strong className="font-semibold text-[var(--text)]">AI Engineering Intern</strong> at{' '}
+                <a
+                  href="https://www.finequs.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={TERRACOTTA_LINK_CLASS}
+                >
+                  Finequs
+                </a>
+                {' '}(Flocamo, Chennai).
+              </p>
+            </li>
+
+            <li className="py-3 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6">
+              <span className="font-mono text-xs sm:text-sm tabular-nums text-[var(--text-muted)] sm:w-36 shrink-0 whitespace-nowrap">
+                Jun–Jul 2026
+              </span>
+              <p className="text-sm sm:text-base text-[var(--text-muted)]">
+                <strong className="font-semibold text-[var(--text)]">Junior AI Engineer Intern</strong> at Techedusy (SIGMA offline voice AI).
+              </p>
+            </li>
+
+            <li className="py-3 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6">
+              <span className="font-mono text-xs sm:text-sm tabular-nums text-[var(--text-muted)] sm:w-36 shrink-0 whitespace-nowrap">
+                2024–now
+              </span>
+              <p className="text-sm sm:text-base text-[var(--text-muted)]">
+                <strong className="font-semibold text-[var(--text)]">FOSS Club Lead</strong> at GCE Erode —{' '}
+                <Link to="/experience" className={TERRACOTTA_LINK_CLASS}>
+                  more experience
+                </Link>
+                .
+              </p>
+            </li>
+          </ul>
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 };
 

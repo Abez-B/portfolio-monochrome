@@ -1,7 +1,8 @@
-import React, { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import ReactDOM from 'react-dom';
 import emailjs from '@emailjs/browser';
 import { QRCodeSVG } from 'qrcode.react';
+import { Check, Copy, QrCode, X } from 'lucide-react';
 import { useCMS } from '../../cms/CMSContext';
 
 interface ContactPlatformItem {
@@ -12,7 +13,7 @@ interface ContactPlatformItem {
   qrCodeUrl?: string;
 }
 
-const convertDriveLink = (url: string) => {
+const convertDriveLink = (url: string): string => {
   if (!url) return url;
   const match = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
   if (match && match[1]) {
@@ -21,32 +22,202 @@ const convertDriveLink = (url: string) => {
   return url;
 };
 
-const QRCodeDisplay: React.FC<{ url: string; qrCodeUrl?: string; title: string }> = ({ url, qrCodeUrl, title }) => {
+interface QRCodeDisplayProps {
+  url: string;
+  qrCodeUrl?: string;
+  title: string;
+  size?: number;
+  responsiveCompact?: boolean;
+}
+
+const QRCodeDisplay: React.FC<QRCodeDisplayProps> = ({
+  url,
+  qrCodeUrl,
+  title,
+  size = 160,
+  responsiveCompact = false,
+}) => {
   const [imgError, setImgError] = useState(false);
   const targetUrl = url && url !== '#' ? url : 'https://bharath.is-cool.dev';
   const formattedQrUrl = qrCodeUrl ? convertDriveLink(qrCodeUrl) : undefined;
 
+  useEffect(() => {
+    setImgError(false);
+  }, [formattedQrUrl, title]);
+
+  const boxClass = responsiveCompact
+    ? 'bg-white p-2.5 sm:p-3 rounded-xl border border-[var(--border-strong)] inline-flex items-center justify-center shrink-0'
+    : 'bg-white p-3 rounded-xl border border-[var(--border-strong)] inline-flex items-center justify-center shrink-0';
+
+  const mediaWrapperClass = responsiveCompact
+    ? 'w-[112px] h-[112px] sm:w-[144px] sm:h-[144px]'
+    : '';
+
   return (
-    <div className="bg-white p-2 rounded-lg shadow-sm border border-gray-200 inline-block transition-transform hover:scale-105">
-      {formattedQrUrl && !imgError ? (
-        <img
-          src={formattedQrUrl}
-          alt={`${title} QR Code`}
-          loading="lazy"
-          decoding="async"
-          onError={() => setImgError(true)}
-          className="w-20 h-20 sm:w-24 sm:h-24 object-contain"
-        />
-      ) : (
-        <QRCodeSVG
-          value={targetUrl}
-          size={84}
-          bgColor="#ffffff"
-          fgColor="#000000"
-          level="M"
-        />
-      )}
+    <div className={boxClass}>
+      <div
+        className={mediaWrapperClass}
+        style={responsiveCompact ? undefined : { width: size, height: size }}
+      >
+        {formattedQrUrl && !imgError ? (
+          <img
+            src={formattedQrUrl}
+            alt={`${title} QR code`}
+            width={size}
+            height={size}
+            loading="lazy"
+            decoding="async"
+            onError={() => setImgError(true)}
+            className="w-full h-full object-contain"
+          />
+        ) : (
+          <QRCodeSVG
+            value={targetUrl}
+            size={size}
+            bgColor="#ffffff"
+            fgColor="#18181B"
+            level="M"
+            className="w-full h-full"
+          />
+        )}
+      </div>
     </div>
+  );
+};
+
+interface AllQRCodesModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  platforms: ContactPlatformItem[];
+  copiedId: string | null;
+  onCopy: (text: string, title: string, id: string, e: React.MouseEvent) => void;
+  returnFocusRef: React.RefObject<HTMLButtonElement | null>;
+}
+
+const AllQRCodesModal: React.FC<AllQRCodesModalProps> = ({
+  isOpen,
+  onClose,
+  platforms,
+  copiedId,
+  onCopy,
+  returnFocusRef,
+}) => {
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const triggerEl = returnFocusRef.current;
+    document.body.style.overflow = 'hidden';
+    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 20);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+      triggerEl?.focus();
+    };
+  }, [isOpen, onClose, returnFocusRef]);
+
+  if (!isOpen || typeof document === 'undefined') return null;
+
+  return ReactDOM.createPortal(
+    <div
+      className="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-md overflow-y-auto"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="all-qr-modal-title"
+    >
+      <div
+        className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] p-6 sm:p-8 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4 pb-4 mb-6 border-b border-[var(--border)]">
+          <div>
+            <h3
+              id="all-qr-modal-title"
+              className="text-xl sm:text-2xl font-bold font-display tracking-tight"
+            >
+              All {platforms.length} Contact QR Codes
+            </h3>
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1">
+              Scan any code below or copy a handle directly.
+            </p>
+          </div>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close all QR codes modal"
+            className="editorial-btn w-9 h-9 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] shrink-0"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {platforms.map((platform) => {
+            const isCopied = copiedId === platform.id;
+            return (
+              <div
+                key={platform.id}
+                className="p-4 rounded-xl border border-[var(--border)] bg-[var(--bg)] flex flex-col items-center text-center"
+              >
+                <span className="font-mono text-[11px] uppercase tracking-wider font-semibold text-[var(--text-muted)] mb-1">
+                  {platform.title}
+                </span>
+
+                <div className="flex items-center justify-center gap-1.5 max-w-full mb-3">
+                  {platform.url && platform.url !== '#' ? (
+                    <a
+                      href={platform.url}
+                      target={platform.url.startsWith('mailto:') ? undefined : '_blank'}
+                      rel={platform.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                      className="text-xs font-semibold text-[var(--text)] hover:underline truncate"
+                      title={platform.value}
+                    >
+                      {platform.value}
+                    </a>
+                  ) : (
+                    <span className="text-xs font-semibold text-[var(--text)] truncate">
+                      {platform.value}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => onCopy(platform.value, platform.title, platform.id, e)}
+                    aria-label={`Copy ${platform.title} handle`}
+                    className="p-1 rounded hover:bg-[var(--surface-hover)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors shrink-0"
+                  >
+                    {isCopied ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+
+                <QRCodeDisplay
+                  url={platform.url}
+                  qrCodeUrl={platform.qrCodeUrl}
+                  title={platform.title}
+                  size={128}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>,
+    document.body
   );
 };
 
@@ -54,87 +225,16 @@ const Contact: React.FC = () => {
   const { cmsData } = useCMS();
   const { contact } = cmsData;
   const formRef = useRef<HTMLFormElement>(null);
+  const showAllTriggerRef = useRef<HTMLButtonElement>(null);
+
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [emailErrorDetails, setEmailErrorDetails] = useState<string>('');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedChannel, setCopiedChannel] = useState<{ id: string; title: string } | null>(null);
+  const [activeQrId, setActiveQrId] = useState<string>('email');
+  const [allQrModalOpen, setAllQrModalOpen] = useState<boolean>(false);
 
-  const handleCopy = (text: string, id: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text);
-      setCopiedId(id);
-      setTimeout(() => setCopiedId(null), 2000);
-    }
-  };
-
-  const sendEmail = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!formRef.current) return;
-    setIsSubmitting(true);
-    setSubmitStatus('idle');
-    setEmailErrorDetails('');
-
-    const serviceId = process.env.REACT_APP_EMAILJS_SERVICE_ID || 'service_qozywht';
-    const templateId = process.env.REACT_APP_EMAILJS_TEMPLATE_NOTIFY || 'template_5jr93kg';
-    const publicKey = process.env.REACT_APP_EMAILJS_PUBLIC_KEY || 'WMOKkeQhT9qJCrKNy';
-
-    // Engine 1: EmailJS
-    try {
-      if (!serviceId || !templateId || !publicKey) {
-        throw new Error('EmailJS keys unconfigured');
-      }
-      await emailjs.sendForm(serviceId, templateId, formRef.current, publicKey);
-      setSubmitStatus('success');
-      setFormData({ name: '', email: '', message: '' });
-      formRef.current?.reset();
-      setIsSubmitting(false);
-      return;
-    } catch (emailJsErr: any) {
-      console.warn('Primary mailer (EmailJS) failed. Switching to secondary FormSubmit engine...', emailJsErr);
-    }
-
-    // Engine 2: Open-Source FormSubmit API (No API key / Dashboard required)
-    try {
-      const res = await fetch(`https://formsubmit.co/ajax/${contact.email}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          message: formData.message,
-          _subject: `New Portfolio Message from ${formData.name || 'Visitor'}`,
-          _template: 'table',
-          _captcha: 'false',
-          _autoresponse: `Thank you for reaching out! I have received your message and will respond as soon as possible.\n\nBest regards,\nBharath Kumar J P\nhttps://bharath.is-cool.dev`,
-        }),
-      });
-
-      if (res.ok) {
-        setSubmitStatus('success');
-        setFormData({ name: '', email: '', message: '' });
-        formRef.current?.reset();
-        setIsSubmitting(false);
-        return;
-      } else {
-        throw new Error(`FormSubmit HTTP ${res.status}`);
-      }
-    } catch (formSubmitErr: any) {
-      console.error('All automated mailer engines failed:', formSubmitErr);
-      setEmailErrorDetails(formSubmitErr?.message || 'Network blocked');
-      setSubmitStatus('error');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  // Compile platforms list excluding any personal site
   const rawCustomContacts = (contact.customContacts || []).filter(
     (c) => c.id !== 'contact-website' && !c.title.toLowerCase().includes('personal site')
   );
@@ -177,197 +277,392 @@ const Contact: React.FC = () => {
     })),
   ];
 
+  const activePlatform =
+    platforms.find((p) => p.id === activeQrId) || platforms[0];
+
+  const handleCopy = (
+    text: string,
+    title: string,
+    id: string,
+    e: React.MouseEvent
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text);
+      setCopiedChannel({ id, title });
+      window.setTimeout(() => {
+        setCopiedChannel((prev) => (prev?.id === id ? null : prev));
+      }, 2000);
+    }
+  };
+
+  const sendEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!formRef.current) return;
+    setIsSubmitting(true);
+    setSubmitStatus('idle');
+    setEmailErrorDetails('');
+
+    const serviceId = process.env.REACT_APP_EMAILJS_SERVICE_ID || 'service_qozywht';
+    const templateId = process.env.REACT_APP_EMAILJS_TEMPLATE_NOTIFY || 'template_5jr93kg';
+    const publicKey = process.env.REACT_APP_EMAILJS_PUBLIC_KEY || 'WMOKkeQhT9qJCrKNy';
+
+    try {
+      if (!serviceId || !templateId || !publicKey) {
+        throw new Error('EmailJS keys unconfigured');
+      }
+      await emailjs.sendForm(serviceId, templateId, formRef.current, publicKey);
+      setSubmitStatus('success');
+      setFormData({ name: '', email: '', message: '' });
+      formRef.current?.reset();
+      setIsSubmitting(false);
+      return;
+    } catch (emailJsErr: any) {
+      console.warn('Primary mailer (EmailJS) failed. Switching to secondary FormSubmit engine...', emailJsErr);
+    }
+
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${contact.email}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+          _subject: `New Portfolio Message from ${formData.name || 'Visitor'}`,
+          _template: 'table',
+          _captcha: 'false',
+          _autoresponse: `Thank you for reaching out! I have received your message and will respond as soon as possible.\n\nBest regards,\nBharath Kumar P\nhttps://bharath.is-cool.dev`,
+        }),
+      });
+
+      if (res.ok) {
+        setSubmitStatus('success');
+        setFormData({ name: '', email: '', message: '' });
+        formRef.current?.reset();
+        setIsSubmitting(false);
+        return;
+      } else {
+        throw new Error(`FormSubmit HTTP ${res.status}`);
+      }
+    } catch (formSubmitErr: any) {
+      console.error('All automated mailer engines failed:', formSubmitErr);
+      setEmailErrorDetails(formSubmitErr?.message || 'Network blocked');
+      setSubmitStatus('error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
-    <motion.section
+    <section
       id="contact"
-      className="text-black dark:text-white py-6 md:py-8 px-4 relative z-10"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
+      className="text-[var(--text)] py-6 md:py-12 px-4 relative z-10"
     >
       <div className="max-w-5xl mx-auto">
-        <div className="text-center mb-8 sm:mb-12">
-          <h2 className="text-3xl sm:text-4xl font-bold mb-3">Get in Touch</h2>
-          <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base max-w-xl mx-auto text-balance">
-            Scan any QR code or click a link to connect across platforms directly.
+        <div className="mb-6 sm:mb-10">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2 font-display">
+            Get in Touch
+          </h1>
+          <p className="text-[var(--text-muted)] text-sm sm:text-base max-w-2xl text-balance">
+            Connect directly across any of the channels below, inspect a QR code, or send a message.
           </p>
         </div>
 
-        {/* ─── RECTANGULAR PLATFORM ISLAND (Compact Grid with Title: "Scan and connect") ─── */}
-        <div className="glass-card p-5 sm:p-8 mb-10 shadow-xl border border-black/10 dark:border-white/10">
-          <div className="flex items-center justify-between border-b border-black/10 dark:border-white/10 pb-3 mb-6">
-            <h3 className="text-lg sm:text-xl font-bold tracking-tight text-black dark:text-white">
-              Scan and connect
-            </h3>
-            <span className="text-[11px] uppercase tracking-widest font-semibold text-gray-500 dark:text-gray-400">
-              {platforms.length} Platforms
-            </span>
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* LEFT COLUMN: Connect & QR Inspector */}
+          <div className="lg:col-span-7 space-y-6">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-lg font-bold tracking-tight font-display text-[var(--text)]">
+                  Connect &amp; QR Inspector
+                </h2>
+                <span className="font-mono text-xs text-[var(--text-muted)]">
+                  {platforms.length} channels
+                </span>
+              </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 items-stretch">
-            {platforms.map((platform) => {
-              return (
-                <div
-                  key={platform.id}
-                  className="glass-card p-3 sm:p-4 flex flex-col items-center text-center transition-all duration-200 hover:scale-[1.02] border border-black/10 dark:border-white/10"
-                >
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wider font-bold mb-1">
-                    {platform.title}
-                  </p>
-                  
-                  <div className="flex items-center justify-center gap-1.5 max-w-full mb-3 px-1">
-                    {platform.url && platform.url !== '#' ? (
-                      <a
-                        href={platform.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs font-semibold text-black dark:text-white hover:underline truncate"
-                        title={platform.value}
-                      >
-                        {platform.value}
-                      </a>
-                    ) : (
-                      <span className="text-xs font-semibold text-black dark:text-white truncate">
-                        {platform.value}
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={(e) => handleCopy(platform.value, platform.id, e)}
-                      className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/10 text-gray-400 hover:text-black dark:hover:text-white transition-colors shrink-0"
-                      aria-label={`Copy ${platform.title}`}
-                      title="Copy to clipboard"
+              <ul
+                className="divide-y divide-[var(--border)] border-y border-[var(--border)]"
+                aria-label="Contact channels"
+              >
+                {platforms.map((platform) => {
+                  const isCopied = copiedChannel?.id === platform.id;
+                  const isSelected = activePlatform?.id === platform.id;
+                  const isMailto = platform.url.startsWith('mailto:');
+
+                  return (
+                    <li
+                      key={platform.id}
+                      className="py-2.5 sm:py-3 flex items-center justify-between gap-2.5"
                     >
-                      {copiedId === platform.id ? (
-                        <span className="text-[10px] text-emerald-500 font-mono font-bold">✓</span>
-                      ) : (
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                        </svg>
-                      )}
-                    </button>
-                  </div>
+                      <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-3">
+                        <span className="font-mono text-xs font-semibold text-[var(--text-muted)] sm:w-24 shrink-0">
+                          {platform.title}
+                        </span>
+                        {platform.url && platform.url !== '#' ? (
+                          <a
+                            href={platform.url}
+                            target={isMailto ? undefined : '_blank'}
+                            rel={isMailto ? undefined : 'noopener noreferrer'}
+                            className="block min-w-0 text-sm font-medium text-[var(--text)] hover:text-[var(--accent)] hover:underline underline-offset-4 truncate transition-colors"
+                            title={platform.value}
+                          >
+                            {platform.value}
+                          </a>
+                        ) : (
+                          <span className="block min-w-0 text-sm font-medium text-[var(--text)] truncate">
+                            {platform.value}
+                          </span>
+                        )}
+                      </div>
 
-                  {/* Compact Inline QR Code with Automatic SVG Fallback */}
-                  <div className="mt-auto pt-1 flex flex-col items-center">
-                    <QRCodeDisplay
-                      url={platform.url}
-                      qrCodeUrl={platform.qrCodeUrl}
-                      title={platform.title}
-                    />
-                    <span className="text-[9px] text-gray-400 dark:text-gray-500 mt-1.5 font-medium">
-                      Scan for {platform.title}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) =>
+                            handleCopy(platform.value, platform.title, platform.id, e)
+                          }
+                          aria-label={`Copy ${platform.title} handle`}
+                          className="editorial-btn gap-1 px-2.5 py-1.5 min-h-[36px] rounded-md font-mono text-[11px] text-[var(--text)]"
+                        >
+                          {isCopied ? (
+                            <>
+                              <Check
+                                className="w-3 h-3 text-emerald-600 dark:text-emerald-400"
+                                aria-hidden="true"
+                              />
+                              <span>Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" aria-hidden="true" />
+                              <span>Copy</span>
+                            </>
+                          )}
+                        </button>
 
-        {/* ─── EMAIL FORM (Placed Below Rectangular Island) ─── */}
-        <div className="max-w-2xl mx-auto glass-card p-6 sm:p-8 shadow-xl">
-          <div className="text-center mb-6">
-            <h3 className="text-xl sm:text-2xl font-bold mb-1.5">Send a Direct Message</h3>
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 text-balance">
-              Prefer email? Drop your message below and I'll respond as soon as possible.
-            </p>
-          </div>
-
-          {submitStatus === 'success' ? (
-            <div className="bg-green-900/50 border border-green-500 text-green-200 p-5 rounded-xl text-center">
-              <p className="text-base font-bold">Message sent successfully!</p>
-              <p className="text-xs mt-1 text-green-300">Thank you for reaching out. I'll get back to you shortly.</p>
-              <button 
-                onClick={() => setSubmitStatus('idle')}
-                className="mt-4 text-xs font-semibold underline hover:text-white transition-colors"
-              >
-                Send another message
-              </button>
+                        <button
+                          type="button"
+                          onClick={() => setActiveQrId(platform.id)}
+                          aria-pressed={isSelected}
+                          aria-label={`Inspect ${platform.title} QR code`}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-md border font-mono text-[11px] transition-colors ${
+                            isSelected
+                              ? 'bg-[var(--text)] text-[var(--bg)] border-transparent font-semibold'
+                              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--border-strong)]'
+                          }`}
+                        >
+                          <QrCode className="w-3 h-3" aria-hidden="true" />
+                          <span>QR</span>
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-          ) : (
-            <form ref={formRef} onSubmit={sendEmail} className="space-y-4">
-              {/* Hidden EmailJS field aliases for template compatibility */}
-              <input type="hidden" name="to_name" value="Bharath" />
-              <input type="hidden" name="from_name" value={formData.name} />
-              <input type="hidden" name="from_email" value={formData.email} />
 
-              <div>
-                <label htmlFor="user_name" className="block text-[11px] font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
-                  Your Name
-                </label>
-                <input
-                  type="text"
-                  name="user_name"
-                  id="user_name"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full bg-white/10 dark:bg-white/5 border border-gray-300 dark:border-white/10 rounded-lg px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-black/30 dark:focus:ring-white/30 text-black dark:text-white placeholder-gray-400 text-xs sm:text-sm transition-all"
-                  placeholder="John Doe"
+            {/* Active QR Inspector */}
+            {activePlatform && (
+              <div className="pt-2 flex flex-row items-center gap-4 sm:gap-5">
+                <QRCodeDisplay
+                  url={activePlatform.url}
+                  qrCodeUrl={activePlatform.qrCodeUrl}
+                  title={activePlatform.title}
+                  size={144}
+                  responsiveCompact
                 />
-              </div>
 
-              <div>
-                <label htmlFor="user_email" className="block text-[11px] font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
-                  Your Email
-                </label>
-                <input
-                  type="email"
-                  name="user_email"
-                  id="user_email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full bg-white/10 dark:bg-white/5 border border-gray-300 dark:border-white/10 rounded-lg px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-black/30 dark:focus:ring-white/30 text-black dark:text-white placeholder-gray-400 text-xs sm:text-sm transition-all"
-                  placeholder="john@example.com"
-                />
-              </div>
+                <div className="space-y-2.5 min-w-0 flex-1">
+                  <div>
+                    <div className="font-display text-base sm:text-lg font-bold text-[var(--text)]">
+                      Active QR · {activePlatform.title}
+                    </div>
+                    <p className="font-mono text-xs text-[var(--text-muted)] truncate sm:break-all sm:whitespace-normal mt-0.5">
+                      {activePlatform.value}
+                    </p>
+                  </div>
 
-              <div>
-                <label htmlFor="message" className="block text-[11px] font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
-                  Message
-                </label>
-                <textarea
-                  name="message"
-                  id="message"
-                  required
-                  rows={4}
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="w-full bg-white/10 dark:bg-white/5 border border-gray-300 dark:border-white/10 rounded-lg px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-black/30 dark:focus:ring-white/30 text-black dark:text-white placeholder-gray-400 text-xs sm:text-sm transition-all resize-none"
-                  placeholder={`Hello ${contact.linkedinHandle.split('-')[0]}, I would like to talk about...`}
-                ></textarea>
-              </div>
-
-              {submitStatus === 'error' && (
-                <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-center space-y-2">
-                  <p className="text-red-400 text-xs font-semibold">
-                    Auto-mailer error{emailErrorDetails ? `: "${emailErrorDetails}"` : ' (blocked or service unavailable)'}
-                  </p>
-                  <p className="text-gray-300 text-xs">Click below to send your pre-filled message via your email app:</p>
-                  <a
-                    href={`mailto:${contact.email}?subject=${encodeURIComponent(`Portfolio Contact from ${formData.name || 'Visitor'}`)}&body=${encodeURIComponent(`${formData.message}\n\n---\nFrom: ${formData.name} (${formData.email})`)}`}
-                    className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-red-500/20 hover:bg-red-500/30 text-white rounded-lg font-bold text-xs border border-red-500/40 transition-all cursor-pointer"
+                  <button
+                    ref={showAllTriggerRef}
+                    type="button"
+                    onClick={() => setAllQrModalOpen(true)}
+                    className="editorial-btn gap-2 px-3 py-2 min-h-[36px] rounded-lg font-mono text-xs font-semibold"
                   >
-                    ✉️ Send Pre-filled Email to {contact.email}
-                  </a>
+                    <QrCode className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" aria-hidden="true" />
+                    <span>Show all {platforms.length} QR codes</span>
+                  </button>
                 </div>
-              )}
+              </div>
+            )}
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full glass-btn font-bold py-3 px-5 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed mt-1 text-xs sm:text-sm tracking-wide"
+            <div className="sr-only" aria-live="polite">
+              {copiedChannel
+                ? `${copiedChannel.title} handle copied to clipboard.`
+                : ''}
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN: Direct Message Form (Un-boxed) */}
+          <div className="lg:col-span-5 lg:border-l lg:border-[var(--border)] lg:pl-10">
+            <div className="mb-5">
+              <h2 className="text-lg font-bold font-display mb-1">
+                Direct Message
+              </h2>
+              <p className="text-xs sm:text-sm text-[var(--text-muted)] text-balance">
+                Prefer email? Send a note directly and I&apos;ll reply as soon as possible.
+              </p>
+            </div>
+
+            {submitStatus === 'success' ? (
+              <div
+                className="border border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 p-5 rounded-xl"
+                role="status"
               >
-                {isSubmitting ? 'Sending...' : 'Send Message'}
-              </button>
-            </form>
-          )}
+                <p className="text-base font-bold font-display">
+                  Message sent successfully
+                </p>
+                <p className="text-xs mt-1">
+                  Thank you for reaching out. I&apos;ll get back to you shortly.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSubmitStatus('idle')}
+                  className="mt-4 text-xs font-mono font-semibold underline"
+                >
+                  Send another message
+                </button>
+              </div>
+            ) : (
+              <form ref={formRef} onSubmit={sendEmail} className="space-y-4">
+                <input type="hidden" name="to_name" value="Bharath" />
+                <input type="hidden" name="from_name" value={formData.name} />
+                <input type="hidden" name="from_email" value={formData.email} />
+
+                <div>
+                  <label
+                    htmlFor="user_name"
+                    className="block text-xs font-medium text-[var(--text)] mb-1.5"
+                  >
+                    Name
+                  </label>
+                  <input
+                    type="text"
+                    name="user_name"
+                    id="user_name"
+                    required
+                    value={formData.name}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
+                    className="w-full bg-[var(--surface)] border border-[var(--border-strong)] rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[var(--accent)] text-[var(--text)] placeholder:text-[var(--text-muted)] placeholder:opacity-75 text-xs sm:text-sm transition-colors"
+                    placeholder="Jane Doe"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="user_email"
+                    className="block text-xs font-medium text-[var(--text)] mb-1.5"
+                  >
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    name="user_email"
+                    id="user_email"
+                    required
+                    value={formData.email}
+                    onChange={(e) =>
+                      setFormData({ ...formData, email: e.target.value })
+                    }
+                    className="w-full bg-[var(--surface)] border border-[var(--border-strong)] rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[var(--accent)] text-[var(--text)] placeholder:text-[var(--text-muted)] placeholder:opacity-75 text-xs sm:text-sm transition-colors"
+                    placeholder="you@company.com"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="message"
+                    className="block text-xs font-medium text-[var(--text)] mb-1.5"
+                  >
+                    Message
+                  </label>
+                  <textarea
+                    name="message"
+                    id="message"
+                    required
+                    rows={4}
+                    value={formData.message}
+                    onChange={(e) =>
+                      setFormData({ ...formData, message: e.target.value })
+                    }
+                    className="w-full bg-[var(--surface)] border border-[var(--border-strong)] rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[var(--accent)] text-[var(--text)] placeholder:text-[var(--text-muted)] placeholder:opacity-75 text-xs sm:text-sm transition-colors resize-none"
+                    placeholder="Role, project, or question..."
+                  />
+                </div>
+
+                {submitStatus === 'error' && (
+                  <div
+                    className="p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-center space-y-2"
+                    role="alert"
+                  >
+                    <p className="text-red-600 dark:text-red-400 text-xs font-semibold">
+                      Auto-mailer error
+                      {emailErrorDetails
+                        ? `: "${emailErrorDetails}"`
+                        : ' (blocked or service unavailable)'}
+                    </p>
+                    <p className="text-[var(--text-muted)] text-xs">
+                      Send your pre-filled message directly via your email client:
+                    </p>
+                    <a
+                      href={`mailto:${contact.email}?subject=${encodeURIComponent(
+                        `Portfolio Contact from ${formData.name || 'Visitor'}`
+                      )}&body=${encodeURIComponent(
+                        `${formData.message}\n\n---\nFrom: ${formData.name} (${formData.email})`
+                      )}`}
+                      className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-red-500/15 hover:bg-red-500/25 text-[var(--text)] rounded-lg font-bold text-xs border border-red-500/40 transition-colors"
+                    >
+                      Open Email Client ({contact.email})
+                    </a>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full font-bold py-3 px-5 rounded-lg transition-opacity disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm tracking-wide bg-[var(--text)] text-[var(--bg)] hover:opacity-90"
+                >
+                  {isSubmitting ? 'Sending...' : 'Send Message'}
+                </button>
+
+                <p className="text-[11px] text-[var(--text-muted)] leading-relaxed pt-1">
+                  Messages are delivered directly to {contact.email} via EmailJS /
+                  FormSubmit. This site does not use third-party analytics or
+                  tracking cookies.
+                </p>
+              </form>
+            )}
+          </div>
         </div>
       </div>
-    </motion.section>
+
+      <AllQRCodesModal
+        isOpen={allQrModalOpen}
+        onClose={() => setAllQrModalOpen(false)}
+        platforms={platforms}
+        copiedId={copiedChannel?.id || null}
+        onCopy={handleCopy}
+        returnFocusRef={showAllTriggerRef}
+      />
+    </section>
   );
 };
 

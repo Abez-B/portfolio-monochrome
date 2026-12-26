@@ -1,159 +1,271 @@
 import { CMSData } from './types';
 import linuxHealthMonitorThumbnail from '../assets/images/linux-health-monitor-thumbnail.png';
-import fossgceeThumbnail from '../assets/images/fossgcee-thumbnail.png';
+import fossgceeThumbnail from '../assets/images/projects/fossgcee-preview.png';
+import sixhumaLogo from '../assets/images/projects/sixhuma-icon.png';
+import sixhumaThumbnail from '../assets/images/projects/sixhuma-preview.jpg';
+import bureprintLogo from '../assets/images/projects/bureprint-icon.png';
+import ezhuthurukalLogo from '../assets/images/projects/ezhuthurukal-icon.png';
+import ezhuthurukalThumbnail from '../assets/images/projects/ezhuthurukal-preview.jpg';
+import thirukkuralLogo from '../assets/images/projects/thirukkural/thirukkural-icon.png';
+import thirukkuralThumbnail from '../assets/images/projects/thirukkural/featureGraphic.png';
+import fossgceeLogo from '../assets/images/projects/fossgcee-logo.png';
+import gceeLogo from '../assets/images/projects/gcee-favicon.png';
+import gceeThumbnail from '../assets/images/projects/gcee-preview.jpg';
 
 export const defaultCMSData: CMSData = {
   hero: {
     name: 'Bharath Kumar P',
-    title: 'Final Year IT Student | Systems & Network Engineer',
-    subtitle: 'Systems & Network Engineer | Full-Stack Developer — Linux, KVM/QEMU, Docker, CI/CD & Open Source.',
-    statusBadge: 'Available for Systems & Open Source',
-    ctaText: 'Explore My Work',
-    ctaTarget: 'projects',
+    title: 'AI/ML Engineer · Systems & Full-Stack Builder',
+    subtitle: 'Incoming AI Engineering Intern (Flocamo) at Finequs and former Junior AI Engineer Intern at Techedusy. Building AI pipelines, voice/LLM workflows, and Linux infrastructure.',
+    statusBadge: 'Incoming AI Engineering Intern @ Finequs',
+    ctaText: 'View Projects',
+    ctaTarget: 'featured-work',
     resumeUrl: 'https://drive.google.com/file/d/1MwlG95bm4T963YPAS6rVrX8gYdeTDHah/view?usp=sharing',
   },
   about: {
-    bio1: "Final-year B.Tech Information Technology student at Government College of Engineering, Erode (Anna University) with 7.67 CGPA. Core coursework in Data Structures & Algorithms, DBMS, Operating Systems, Computer Networks, and OOP. I build real projects from scratch, ship across the full stack, and learn directly from documentation and code review.",
-    bio2: "Hands-on Linux systems administrator with experience across 5+ distros. Skilled in network infrastructure, KVM/QEMU/libvirt virtualization, Docker containerization, and CI/CD pipelines with GitHub Actions. Proficient in JavaScript (ES6+), TypeScript, Python, C, SQL, and Solidity. Web stack includes React.js, Next.js, Node.js, Express.js, GraphQL, REST APIs, JWT, and OAuth 2.0. I debug from documentation, not AI.",
-    fossgceeTitle: "🐧 Founder & Lead — FOSS Club, GCE Erode",
-    fossgceeDescription: "Built and led open-source developer community from scratch; ran workshops on Linux, Git, KVM virtualization, and web dev — entirely self-taught and peer-driven, no live instruction. Deployed club infrastructure with Docker, Nginx reverse proxy, and GitHub Actions CI/CD on a cloud VM; actively learning open source contribution practices.",
-    fossgceeLink: "https://fossgcee.vercel.app",
-    systemsFocusTitle: "Systems & Networking Focus",
-    systemsFocusDescription: "KVM/QEMU/libvirt virtualization, Docker, Nginx, Bash, GitHub Actions CI/CD, AWS EC2/S3, Zabbix monitoring, Linux system administration (5+ distros), and network infrastructure — built and debugged from scratch.",
-    goal: "Build secure, scalable systems infrastructure and contribute to impactful open-source Linux software — the self-directed, craft-first mindset that drives strong engineering teams."
+    bio1: "I'm an AI/ML Engineer and final-year B.Tech Information Technology student at Government College of Engineering, Erode (7.67 CGPA), joining Finconvenio Services (Finequs) as an AI Engineering Intern on the Flocamo team in Chennai. Previously, I interned as a Junior AI Engineer at Techedusy Private Limited, building SIGMA Bot — an offline speech-to-speech AI pipeline with LiveKit, Silero VAD, FasterWhisper, Piper TTS, and Ollama containerized with CUDA and Docker.",
+    bio2: "Across projects and home-lab systems work, I build GPU-accelerated OCR and hybrid search pipelines (PyTorch, CUDA, FAISS, ChromaDB, FastAPI), mentor 100+ students through the GCE Erode FOSS Club, and run reproducible KVM/QEMU, Docker, and Nginx deployments across Linux (Ubuntu, Debian, RHEL).",
+    fossgceeTitle: "Founder & Infrastructure Lead — FOSS Club, GCE Erode",
+    fossgceeDescription: "Started the Free and Open Source Software Club at GCE Erode, mentoring 100+ students in Git, web dev, and Linux. Deployed club services (Next.js) on cloud Linux VMs with Docker, Nginx (SSL), systemd, automated backups, and GitHub Actions CI/CD.",
+    fossgceeLink: "https://fossgcee.is-local.org/",
+    systemsFocusTitle: "AI/ML & Systems Stack",
+    systemsFocusDescription: "PyTorch, Hugging Face, FAISS, ChromaDB, CUDA, FastAPI, Parquet/JSONL pipelines, LiveKit/Whisper/Ollama voice pipelines, Linux (Ubuntu, Debian, RHEL), KVM/QEMU/libvirt, and Docker Compose.",
+    goal: "Build reliable AI pipelines, evaluated agent workflows, and dependable Linux/backend systems with reproducible deployments."
   },
   skillCategories: [
     {
       id: "cat-1",
-      title: "Languages",
+      title: "AI & Data",
       skills: [
-        { name: "JavaScript (ES6+)" },
-        { name: "TypeScript" },
-        { name: "Python" },
-        { name: "C" },
-        { name: "SQL" },
-        { name: "Solidity" },
-        { name: "HTML5/CSS3" }
+        { name: "PyTorch" },
+        { name: "Hugging Face" },
+        { name: "FAISS & ChromaDB" },
+        { name: "CUDA & Docker" },
+        { name: "Pandas & NumPy" },
+        { name: "Scikit-learn" },
+        { name: "Parquet & JSONL" },
+        { name: "AI Workflow Evaluation" }
       ]
     },
     {
       id: "cat-2",
-      title: "Web Technologies",
+      title: "Backend & Web",
       skills: [
-        { name: "React.js" },
-        { name: "Next.js" },
-        { name: "Node.js" },
-        { name: "Express.js" },
-        { name: "GraphQL" },
-        { name: "REST APIs" },
-        { name: "JWT & OAuth 2.0" },
-        { name: "Webhooks" }
+        { name: "FastAPI" },
+        { name: "Node.js & Express" },
+        { name: "React & Next.js" },
+        { name: "SvelteKit" },
+        { name: "REST APIs & Socket.IO" },
+        { name: "SQLite & MongoDB" },
+        { name: "PostgreSQL & MySQL" }
       ]
     },
     {
       id: "cat-3",
       title: "Systems & DevOps",
       skills: [
-        { name: "Linux (5+ Distros)" },
+        { name: "Linux (Ubuntu, Debian, RHEL)" },
         { name: "KVM / QEMU / libvirt" },
-        { name: "Docker" },
-        { name: "GitHub Actions (CI/CD)" },
-        { name: "Bash Scripting" },
-        { name: "Nginx" },
+        { name: "Docker & Compose" },
+        { name: "GitHub Actions CI/CD" },
+        { name: "Nginx & systemd" },
         { name: "AWS EC2 / S3" },
-        { name: "Zabbix Monitoring" }
+        { name: "Pytest & POSIX C" }
       ]
     },
     {
       id: "cat-4",
-      title: "Databases & Tools",
+      title: "Languages",
       skills: [
-        { name: "MongoDB" },
-        { name: "PostgreSQL" },
-        { name: "MySQL" },
-        { name: "Git & GitHub" },
-        { name: "Qt6 / CMake" },
-        { name: "Postman" },
-        { name: "Jest" },
-        { name: "VS Code" }
+        { name: "Python" },
+        { name: "TypeScript & JavaScript" },
+        { name: "C / C++" },
+        { name: "Java" },
+        { name: "Dart & Kotlin" },
+        { name: "SQL & Bash" }
       ]
     }
   ],
   projects: [
     {
-      id: "proj-1",
-      title: 'Thirukkural Daily Widget',
-      description: 'Developed a cross-platform open-source Thirukkural widget supporting Android, Linux (Wayland/X11), and Windows. Delivers one of 1330 Kurals daily with zero cloud dependencies, offline-first architecture, custom themes, and battery-efficient operation.',
-      technologies: ['Flutter', 'Android Widgets', 'Linux (Eww)', 'Rainmeter', 'Dart'],
-      thumbnail: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23111827"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%23ffffff" font-family="sans-serif" font-size="24" font-weight="bold">Thirukkural Widget</text></svg>`,
-      liveDemo: 'https://f-droid.org/en/packages/com.abezb.thirukuraldaily/',
-      githubRepo: 'https://github.com/Abez-B/thirukkural-daily-widget-',
-      category: 'Open Source',
-    },
-    {
       id: "proj-2",
-      title: 'Tamil Technical Lexicon OCR Pipeline',
-      description: 'Built a resumable OCR pipeline to process 14 scanned Tamil technical dictionaries (~5,600 pages) into structured English↔Tamil terminology datasets. Implemented row-based bilingual term extraction with GPU acceleration and JSONL output for downstream NLP.',
-      technologies: ['Python', 'OCR', 'PyMuPDF', 'PyTorch', 'JSONL', 'NLP'],
-      thumbnail: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23111827"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%23ffffff" font-family="sans-serif" font-size="24" font-weight="bold">OCR Pipeline</text></svg>`,
+      slug: "tamil-technical-lexicon-ocr",
+      title: 'Kalaichol AI — Tamil Lexicon OCR & Search API',
+      description: 'GPU-accelerated OCR pipeline converting 14 Tamil technical dictionary volumes (~5,600 pages) into normalized bilingual datasets (Parquet, JSONL), exposed via FastAPI hybrid search (FAISS, ChromaDB, fuzzy matching, RRF).',
+      technologies: ['Python', 'FastAPI', 'PyTorch', 'CUDA', 'FAISS', 'ChromaDB'],
+      thumbnail: '',
       liveDemo: '#',
       githubRepo: 'https://codeberg.org/Abhrams/kalaichol_ai_assistant',
       category: 'AI/ML',
-    },
-    {
-      id: "proj-3",
-      title: 'Ezhuthurukal — Tamil Font Discovery Platform',
-      description: 'Built a community-driven platform for discovering, previewing, and downloading Tamil fonts with real-time rendering and searchable metadata. Designed a scalable font indexing architecture for educational and research use.',
-      technologies: ['React', 'Vite', 'Tailwind CSS', 'JavaScript'],
-      thumbnail: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="%23111827"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%23ffffff" font-family="sans-serif" font-size="24" font-weight="bold">Ezhuthurukal</text></svg>`,
-      liveDemo: 'https://ezhuthurukal.pages.dev/',
-      githubRepo: 'https://github.com/Abez-B/Ezhuthurukal',
-      category: 'Web',
+      role: 'Author',
+      context: 'Open-source bilingual terminology extraction & hybrid retrieval pipeline hosted on Codeberg.',
+      problem: 'Scanned Tamil technical dictionaries span ~5,600 multi-column bilingual pages that degrade under naive OCR and lack structured semantic lookup.',
+      decisions: 'Built a GPU-accelerated PyTorch + PyMuPDF pipeline producing normalized Parquet and JSONL datasets, paired with FastAPI hybrid retrieval combining FAISS, ChromaDB, fuzzy matching, and Reciprocal Rank Fusion (RRF) with NFC text cleaning.',
+      outcome: 'Converted 14 volumes (~5,600 pages) into clean bilingual Parquet/JSONL datasets served through a FastAPI hybrid search API.'
     },
     {
       id: "proj-4",
-      title: 'Smart Linux System Health Monitor',
-      description: 'Built a graphical Linux system monitor with Qt6/C++ featuring real-time resource visualization (per-core CPU, RAM, processes, network I/O) and KDE Connect integration for remote monitoring and command execution.',
-      technologies: ['C++', 'Qt6', 'CMake', 'KDE Connect', 'Linux', 'procfs'],
+      slug: "smart-linux-system-health-monitor",
+      title: 'Linux System Health Monitor — Kernel Metrics Utility',
+      description: 'POSIX C & Qt6 desktop monitor parsing /proc/stat, /proc/meminfo, and sys/statvfs for real-time CPU, memory, and disk health, with asynchronous dirent.h process scanning and KDE Connect integration.',
+      technologies: ['C', 'POSIX APIs', 'Qt6', 'CMake', 'Linux', 'KDE Connect'],
       thumbnail: linuxHealthMonitorThumbnail,
       liveDemo: '#',
       githubRepo: 'https://github.com/Abez-B/Smart_Linux_System_Health_Monitor',
       category: 'Systems',
+      role: 'Systems & C/Qt6 Developer',
+      context: 'Native Linux kernel metrics utility built with POSIX C, Qt6, and CMake.',
+      problem: 'Collecting real-time per-core CPU, memory, disk, and active process metrics without blocking the GUI thread under heavy system load.',
+      decisions: 'Parsed /proc/stat, /proc/meminfo, and sys/statvfs directly in POSIX C, offloaded active process scanning (dirent.h) onto asynchronous worker threads, and integrated KDE Connect.',
+      outcome: 'Responsive native Linux monitor with real-time kernel telemetry and non-blocking process inspection.'
+    },
+    {
+      id: "proj-6",
+      slug: "sixhuma-realtime-event-chat",
+      title: 'Sixhuma — Real-Time Spatial Event Directory & Chat',
+      description: 'Live event rooms and spatial attendee mesh with QR and 4-letter join flows, host moderation, and vCard contact export, built with Svelte 5, TypeScript, Socket.IO, Node.js, and Docker.',
+      technologies: ['Svelte 5', 'TypeScript', 'Node.js', 'Socket.IO', 'Docker'],
+      thumbnail: sixhumaThumbnail,
+      logo: sixhumaLogo,
+      logoSurface: 'flush',
+      liveDemo: 'https://abez-b.github.io/Sixhuma/',
+      githubRepo: 'https://github.com/Abez-B/Sixhuma',
+      category: 'Web',
+      role: 'Full-Stack Developer',
+      context: 'Real-time spatial event directory and communication web app live at abez-b.github.io/Sixhuma.',
+      problem: 'Enabling instant ephemeral event rooms and attendee discovery without account friction while keeping host moderation and contact exchange simple.',
+      decisions: 'Built on Svelte 5, TypeScript, and Node.js with 4-letter and QR room join flows over Socket.IO, added vCard export, containerized services with Docker Compose, and configured GitHub Actions CI.',
+      outcome: 'Live web deployment at abez-b.github.io/Sixhuma backed by Docker packaging and 27 automated CI unit tests.'
+    },
+    {
+      id: "proj-7",
+      slug: "bureprint-local-printing-app",
+      title: 'BurePrint — Local-First Mobile Printing App',
+      description: 'Modular local printing app supporting IPP/IPPS and 7 printer drivers, featuring a persistent Kotlin USB Host bridge across 256 KB chunks to prevent buffer resets, plus PDF merge.',
+      technologies: ['Flutter', 'Dart (Riverpod)', 'Kotlin', 'IPP/IPPS', 'USB OTG'],
+      thumbnail: '',
+      logo: bureprintLogo,
+      logoSurface: 'dark',
+      liveDemo: '#',
+      githubRepo: 'https://github.com/Abez-B/bureprint',
+      category: 'Systems',
+      role: 'Mobile & Platform Developer',
+      context: 'Offline-first Android printing utility bridging Dart/Flutter UI with native Kotlin USB Host APIs.',
+      problem: 'Reliable local printing over USB OTG and IPP/IPPS without cloud print relays or mid-stream USB buffer resets on large documents.',
+      decisions: 'Structured cleanly across domain, data, platform, and UI layers with Riverpod; implemented a persistent Kotlin USB Host bridge transferring 256 KB chunks and built-in PDF merge.',
+      outcome: 'Supports IPP/IPPS and 7 printer drivers with stable chunked USB OTG printing and local PDF merge.'
+    },
+    {
+      id: "proj-1",
+      slug: "thirukkural-daily-widget",
+      title: 'Thirukkural Daily Widget — Offline Cross-Platform App',
+      description: 'Offline-first widget for Android (Kotlin), Linux (Eww/Conky), and Windows (Rainmeter) serving 1,330 Kurals locally. Published on F-Droid under reproducible-build standards with Jetpack DataStore.',
+      technologies: ['Kotlin', 'Android', 'Linux (Eww/Conky)', 'Rainmeter', 'Jetpack DataStore'],
+      thumbnail: thirukkuralThumbnail,
+      logo: thirukkuralLogo,
+      logoSurface: 'dark',
+      liveDemo: 'https://f-droid.org/en/packages/com.abezb.thirukuraldaily/',
+      githubRepo: 'https://github.com/Abez-B/thirukkural-daily-widget-',
+      category: 'Open Source',
+      role: 'Creator & Maintainer',
+      context: 'Open-source cross-platform widget published on F-Droid and GitHub.',
+      problem: 'Delivering daily classical Tamil couplets reliably across mobile and desktop environments without network access or background battery drain.',
+      decisions: 'Bundled all 1,330 Kurals locally using Jetpack DataStore on Android (zero wake-locks) alongside native Eww/Conky and Rainmeter desktop configurations.',
+      outcome: 'Published on F-Droid under reproducible-build and sandbox standards with zero wake-locks.'
+    },
+    {
+      id: "proj-3",
+      slug: "ezhuthurukal-font-platform",
+      title: 'Ezhuthurukal — Tamil Font Discovery Platform',
+      description: 'React platform to browse, search, filter, and live-preview Tamil fonts with clean metadata indexing and automated static builds via GitHub Pages.',
+      technologies: ['React', 'Vite', 'Tailwind CSS', 'GitHub Pages'],
+      thumbnail: ezhuthurukalThumbnail,
+      logo: ezhuthurukalLogo,
+      liveDemo: 'https://ezhuthurukal.pages.dev/',
+      githubRepo: 'https://github.com/Abez-B/Ezhuthurukal',
+      category: 'Web',
+      role: 'Frontend & Architecture',
+      context: 'Open web directory for Tamil typography discovery and educational use.',
+      problem: 'Finding, previewing custom Tamil text, and verifying font metadata across scattered archives is slow for designers and researchers.',
+      decisions: 'Built a fast React + Vite client with live specimen rendering, clean metadata indexing, and a structured community contribution workflow.',
+      outcome: 'Live directory with automated static builds and community contribution workflow.'
     },
     {
       id: "proj-5",
-      title: 'FOSS GCEE Website',
-      description: 'Developed the official website for the Free and Open Source Software Club at Government College of Engineering, Erode, showcasing events, resources, and community initiatives with dynamic content and production deployment.',
-      technologies: ['Next.js', 'Tailwind CSS', 'MongoDB', 'GSAP', 'Docker', 'Nginx'],
+      slug: "foss-gcee-website",
+      title: 'FOSS GCEE Website & Club Infrastructure',
+      description: 'Official Next.js platform and cloud Linux VM infrastructure for GCE Erode FOSS Club, running Docker, Nginx (SSL), systemd, automated backups, and GitHub Actions CI/CD.',
+      technologies: ['Next.js', 'Tailwind CSS', 'MongoDB', 'Docker', 'Nginx', 'systemd'],
       thumbnail: fossgceeThumbnail,
-      liveDemo: 'https://fossgcee.vercel.app',
+      logo: fossgceeLogo,
+      logoSurface: 'light',
+      liveDemo: 'https://fossgcee.is-local.org/',
       githubRepo: 'https://github.com/fossgcee/foss-gcee-site',
       category: 'Community',
+      timeframe: '2024 - Present',
+      role: 'Founder & Infrastructure Lead',
+      context: 'Official web platform and club infrastructure for FOSS Club, GCE Erode.',
+      problem: 'Centralizing event announcements, workshop materials, and reliable hosting while onboarding 100+ students to Git, Linux, and open source.',
+      decisions: 'Built with Next.js and MongoDB; deployed on cloud Linux VMs behind Docker, Nginx (SSL), systemd services, automated backups, and GitHub Actions CI/CD.',
+      outcome: 'Live platform supporting club operations and mentoring 100+ students in Git, web dev, and Linux.'
+    },
+    {
+      id: "proj-8",
+      slug: "gcee-college-website",
+      title: 'GCE Erode — Official College Website',
+      description: 'Modernized institutional portal for Government College of Engineering, Erode built with Astro 5, TypeScript, Tailwind CSS, Keystatic CMS, and Leaflet — aligned with WCAG 2.2 AA and GIGW 3.0 compliance.',
+      technologies: ['Astro 5', 'TypeScript', 'Tailwind CSS', 'Keystatic CMS', 'Leaflet'],
+      thumbnail: gceeThumbnail,
+      logo: gceeLogo,
+      logoSurface: 'light',
+      liveDemo: 'https://gceerode.vercel.app/',
+      githubRepo: 'https://github.com/Abez-B/gceesite',
+      category: 'Web',
+      timeframe: '2025',
+      role: 'Web Developer',
+      context: 'Institutional web platform overhaul for Government College of Engineering, Erode, staged at gceerode.vercel.app.',
+      problem: 'Legacy academic sites often fail government accessibility standards (GIGW 3.0 / WCAG 2.2 AA), suffer sluggish static delivery, and lack structured content workflows for faculty updates.',
+      decisions: 'Engineered with Astro 5 static generation, TypeScript, Tailwind CSS, Keystatic CMS collections validated with Zod, and interactive Leaflet campus maps.',
+      outcome: 'Delivered a WCAG 2.2 AA and GIGW 3.0 compliant institutional portal currently staged on Vercel (gceerode.vercel.app) for official deployment.'
     }
   ],
   experience: [
     {
+      id: "exp-finequs",
+      date: 'Dec 2026 - Mar 2027',
+      title: 'AI Engineering Intern — Flocamo (Incoming)',
+      company: 'Finconvenio Services Private Limited (Finequs) · Chennai, On-site',
+      description: 'Prototyping AI-assisted Flocamo workflows, building and evaluating test cases with synthetic data, documenting results and limitations, and delivering mentored engineering demos.'
+    },
+    {
+      id: "exp-techedusy",
+      date: 'Jun 2026 - Jul 2026',
+      title: 'Junior AI Engineer Intern',
+      company: 'Techedusy Private Limited · Coimbatore',
+      description: 'Built SIGMA Bot, an offline speech-to-speech AI pipeline using LiveKit, Silero VAD, FasterWhisper, Piper TTS, and Ollama; containerized GPU-accelerated (CUDA) speech and LLM inference with Docker for reproducible local execution.'
+    },
+    {
       id: "exp-1",
       date: '2024 - Present',
-      title: 'Founder & Lead — FOSS Club',
-      company: 'Government College of Engineering, Erode (fossgcee.vercel.app)',
-      description: 'Built and led open-source developer community from scratch; ran workshops on Linux, Git, KVM virtualization, and web dev — entirely self-taught and peer-driven, no live instruction. Deployed club website with Docker, Nginx, and GitHub Actions CI/CD on a cloud VM; actively learning open source contribution practices.'
+      title: 'Founder & Infrastructure Lead — FOSS Club',
+      company: 'Government College of Engineering, Erode (fossgcee.is-local.org)',
+      description: 'Deployed club web services (Next.js) on cloud Linux VMs with Docker, Nginx (SSL), systemd, and GitHub Actions CI/CD; configured automated database backups while mentoring 100+ students in Git, web dev, and Linux.'
     },
     {
       id: "exp-2",
-      date: '2022 - Present',
-      title: 'Full-Stack Development & Competitive Programming',
-      company: 'Independent Projects & Open Community',
-      description: 'Completed 15+ MERN stack projects; proficient Git workflows; won KDSH Quiz.'
+      date: '2024 - Present',
+      title: 'Home Lab & Linux Systems Practice',
+      company: 'Independent Infrastructure & Open Source',
+      description: 'Built reproducible multi-VM testbeds using KVM/QEMU, libvirt, and Vagrant for systemd automation and SELinux testing; self-hosted services on Linux and AWS EC2/S3 with SSH hardening, Nginx reverse proxy, and iptables/UFW firewalls.'
     }
   ],
   education: [
     {
       id: "edu-1",
-      date: '2023 - 2027',
-      title: 'Bachelor of Technology in Information Technology (Final Year)',
+      date: '2023 - Mar 2027',
+      title: 'B.Tech in Information Technology',
       institution: 'Government College of Engineering, Erode (Anna University)',
-      description: 'CGPA: 7.67 (Till Date). Core Coursework: Data Structures & Algorithms, DBMS, Operating Systems, Computer Networks, Object-Oriented Programming.'
+      description: 'CGPA: 7.67 (Current; coursework complete, final-semester project remaining). Coursework: Data Structures & Algorithms, Linear Algebra, Probability & Statistics, Operating Systems, DBMS.'
     }
   ],
   contact: {
@@ -197,9 +309,9 @@ export const defaultCMSData: CMSData = {
     ]
   },
   meta: {
-    siteTitle: 'Bharath Kumar P | Final Year IT Student & Systems Engineer',
-    metaDescription: 'Portfolio of Bharath Kumar P, Final Year IT student specializing in Linux Systems, KVM Virtualization, DevOps, and Open Source Software.',
-    keywords: 'Bharath Kumar, Portfolio, Resume, Linux, KVM, Systems Engineer, Open Source, GCE Erode, FOSS, React, Python, C++'
+    siteTitle: 'Bharath Kumar P | AI/ML Engineer · Systems & Full-Stack Builder',
+    metaDescription: 'Portfolio of Bharath Kumar P — AI/ML Engineer (Incoming AI Engineering Intern at Finequs, former Junior AI Engineer Intern at Techedusy), building voice/LLM pipelines, PyTorch OCR & FAISS search APIs, and Linux infrastructure.',
+    keywords: 'Bharath Kumar, Bharath Kumar P, AI/ML Engineer, Finequs, Flocamo, Techedusy, SIGMA Bot, Kalaichol AI, PyTorch, CUDA, FAISS, ChromaDB, FastAPI, Linux, KVM, GCE Erode, FOSS'
   },
   navLinks: [
     { name: 'About', to: 'about' },

@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Font System: Geist & Inter (Display/Headings/Body) + Geist Mono (Mono/Accents) ── */
+/* ── Font System: Bricolage Grotesque (Display), Plus Jakarta Sans (Body), IBM Plex Mono (Mono) ── */
 html {
   overflow-x: hidden;
   scroll-behavior: smooth;
@@ -10,115 +10,125 @@ html {
 
 body {
   margin: 0;
-  font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  letter-spacing: -0.01em;
 }
 
 h1, h2, h3, h4, h5, h6, .font-display {
-  font-family: 'Geist', 'Inter', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   letter-spacing: -0.025em;
 }
 
 code, .font-mono, pre {
-  font-family: 'Geist Mono', 'JetBrains Mono', 'Space Mono', Consolas, monospace;
+  font-family: 'IBM Plex Mono', Consolas, monospace;
 }
 
-/* ── Glassmorphism design tokens ──────────────────────────────── */
-/* Light mode: frosted translucent white over the light liquid */
+/* ── Matte Editorial Design Tokens ───────────────────────────── */
 :root {
-  --glass-bg: rgba(255, 255, 255, 0.70);
-  --glass-border: rgba(0, 0, 0, 0.10);
-  --glass-blur: blur(10px);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
-  --glass-text: #09090b;
-  --glass-text-muted: #52525b;
-  --glass-tag-bg: rgba(0, 0, 0, 0.05);
-  --glass-tag-text: #18181b;
-  --glass-btn-border: rgba(0, 0, 0, 0.15);
+  --bg: #F8F7F4;
+  --surface: #FFFFFF;
+  --surface-hover: #F1EFEA;
+  --border: rgba(24, 24, 27, 0.15);
+  --border-strong: rgba(24, 24, 27, 0.28);
+  --text: #18181B;
+  --text-muted: #52525B;
+  --accent: #B84A2E;
 }
 
-/* Dark mode: frosted dark glass over the liquid background */
 .dark {
-  --glass-bg: rgba(16, 16, 20, 0.65);
-  --glass-border: rgba(255, 255, 255, 0.15);
-  --glass-blur: blur(10px);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.50);
-  --glass-text: #fafafa;
-  --glass-text-muted: #a1a1aa;
-  --glass-tag-bg: rgba(255, 255, 255, 0.08);
-  --glass-tag-text: #f4f4f5;
-  --glass-btn-border: rgba(255, 255, 255, 0.20);
+  --bg: #18181B;
+  --surface: #202024;
+  --surface-hover: #27272C;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.20);
+  --text: #F4F4F5;
+  --text-muted: #A1A1AA;
+  --accent: #E07A5F;
 }
 
-/* Mobile Glassmorphism & GPU Acceleration Overrides */
-@media (max-width: 768px) {
-  :root {
-    --glass-bg: rgba(255, 255, 255, 0.80);
-    --glass-blur: blur(6px);
-  }
-  .dark {
-    --glass-bg: rgba(14, 14, 18, 0.75);
-    --glass-border: rgba(255, 255, 255, 0.16);
-    --glass-blur: blur(6px);
-  }
+/* Flat matte editorial canvas */
+.studio-canvas {
+  background-color: var(--bg);
+  color: var(--text);
 }
 
-/* Hardware accelerated glass card & button layers */
+/* Compact Victor Eke-style editorial tile */
+.editorial-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+}
+
+.editorial-tile:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+/* Subtle clean editorial button */
+.editorial-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.editorial-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+/* Terracotta underline link (Tania Rascia-inspired) */
+.editorial-link {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+}
+
+.editorial-link:hover {
+  color: var(--accent);
+}
+
+/* Subtle 3D hover tilt support */
+.perspective-card {
+  perspective: 1000px;
+  transform-style: preserve-3d;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+/* Flat matte compatibility aliases for AdminPanel and legacy sections */
 .glass-card {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-shadow);
-  border-radius: 1.25rem;
-  will-change: transform;
-  transform: translateZ(0);
-  backface-visibility: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .glass-tag {
-  background: var(--glass-tag-bg);
-  color: var(--glass-tag-text);
-  border: 1px solid var(--glass-border);
+  background: var(--surface-hover);
+  color: var(--text);
+  border: 1px solid var(--border);
 }
 
 .glass-btn {
-  border: 1px solid var(--glass-btn-border);
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  transition: transform 0.2s ease, background 0.2s ease;
-  will-change: transform;
-  transform: translateZ(0);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 
 .glass-btn:hover {
-  background: var(--glass-tag-bg);
-  border-color: rgba(0, 0, 0, 0.3);
-}
-
-.dark .glass-btn:hover {
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-/* Pulse indicator animation */
-@keyframes pulse-glow {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(1.2); }
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 2s infinite ease-in-out;
-}
-
-/* ── Responsive text utilities ──────────────────────────────── */
-.text-balance {
-  text-wrap: balance;
-  overflow-wrap: break-word;
-  word-break: break-word;
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
 }
 
 section {
@@ -127,11 +137,18 @@ section {
 
 /* ── Accessible Keyboard Focus Rings ─────────────────────────── */
 :focus-visible {
-  outline: 2px solid rgba(0, 0, 0, 0.6);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.dark :focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.7);
-  outline-offset: 2px;
+/* ── Respect Reduced Motion ─────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

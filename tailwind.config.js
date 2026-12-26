@@ -8,9 +8,9 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Geist', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
-        display: ['Geist', 'Inter', 'sans-serif'],
-        mono: ['Geist Mono', 'JetBrains Mono', 'Space Mono', 'Consolas', 'monospace'],
+        sans: ['Plus Jakarta Sans', 'sans-serif'],
+        display: ['Bricolage Grotesque', 'sans-serif'],
+        mono: ['IBM Plex Mono', 'monospace'],
       },
       colors: {
         transparent: 'transparent',

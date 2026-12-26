@@ -7,32 +7,31 @@ const Footer: React.FC = () => {
   const { footer } = cmsData;
 
   return (
-    <footer className="text-black dark:text-white pt-8 pb-28 md:pb-10 px-4 text-center border-t border-black/10 dark:border-white/10 backdrop-blur-sm bg-black/5 dark:bg-white/5 relative z-10">
-      <div className="max-w-4xl mx-auto">
-        <p className="text-gray-700 dark:text-gray-300 text-xs sm:text-sm mb-4 font-medium text-balance">
-          &copy; {new Date().getFullYear()} {footer.ownerName}. All rights reserved.
+    <footer className="border-t border-[var(--border)] bg-[var(--bg)] text-[var(--text)] pt-7 pb-8 lg:pb-10 px-4 sm:px-6 relative z-10">
+      <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+        <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+          &copy; {new Date().getFullYear()} {footer.ownerName}
         </p>
-        
-        {/* Responsive flex-wrap grid for social links so all links wrap neatly on mobile */}
-        <div className="flex flex-wrap justify-center items-center gap-x-5 gap-y-2.5 max-w-xl mx-auto text-xs sm:text-sm font-medium">
+
+        <nav aria-label="Footer links" className="flex flex-wrap justify-center sm:justify-end items-center gap-x-5 gap-y-2 text-xs sm:text-sm">
           {footer.socialLinks.map((link, index) => (
             <a
               key={index}
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors duration-200 hover:underline"
+              className="text-[var(--text-muted)] hover:text-[var(--text)] transition-colors duration-150 hover:underline decoration-[var(--accent)] underline-offset-4"
             >
               {link.label}
             </a>
           ))}
           <Link
-            to="/admin"
-            className="text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors duration-200 hover:underline font-mono"
+            to="/projects"
+            className="text-[var(--text-muted)] hover:text-[var(--text)] transition-colors duration-150 hover:underline decoration-[var(--accent)] underline-offset-4"
           >
-            ⚙ Admin Studio
+            Projects
           </Link>
-        </div>
+        </nav>
       </div>
     </footer>
   );

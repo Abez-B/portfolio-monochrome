@@ -40,13 +40,22 @@ export interface SkillCategory {
 
 export interface Project {
   id: string;
+  slug?: string;
   title: string;
   description: string;
   technologies: string[];
   thumbnail: string;
+  logo?: string;
+  logoSurface?: 'light' | 'dark' | 'flush';
   liveDemo: string;
   githubRepo: string;
   category: string;
+  timeframe?: string;
+  role?: string;
+  context?: string;
+  problem?: string;
+  decisions?: string;
+  outcome?: string;
 }
 
 export interface ExperienceItem {

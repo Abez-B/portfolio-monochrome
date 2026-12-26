@@ -1,102 +1,120 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-
-interface Project {
-  title: string;
-  description: string;
-  technologies: string[];
-  thumbnail: string;
-  liveDemo: string;
-  githubRepo: string;
-  category: string;
-}
+import { Link } from 'react-router-dom';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, X } from 'lucide-react';
+import { Project } from '../../cms/types';
+import ProjectVisual from './ProjectVisual';
 
 interface ProjectModalProps {
   project: Project | null;
   onClose: () => void;
 }
 
+const cleanTimeframe = (value?: string): string => {
+  if (!value) return '';
+  const trimmed = value.trim();
+  if (!trimmed || /pending\.?$/i.test(trimmed)) return '';
+  return trimmed;
+};
+
 const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
-  // Lock body scroll and listen for Escape key while modal is open
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const shouldReduceMotion = useReducedMotion();
+
   useEffect(() => {
     if (project) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
       document.body.style.overflow = 'hidden';
+      const timer = window.setTimeout(() => closeButtonRef.current?.focus(), 20);
+
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === 'Escape') {
           onClose();
         }
       };
       window.addEventListener('keydown', handleKeyDown);
+
       return () => {
+        window.clearTimeout(timer);
         document.body.style.overflow = '';
         window.removeEventListener('keydown', handleKeyDown);
+        previousFocusRef.current?.focus();
       };
     } else {
       document.body.style.overflow = '';
     }
   }, [project, onClose]);
 
+  if (typeof document === 'undefined') return null;
+
+  const timeframe = project ? cleanTimeframe(project.timeframe) : '';
+
   return ReactDOM.createPortal(
     <AnimatePresence>
       {project && (
         <motion.div
-          className="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-2xl cursor-pointer overflow-y-auto"
-          initial={{ opacity: 0 }}
+          className="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-md cursor-pointer overflow-y-auto"
+          initial={shouldReduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.18 }}
           onClick={onClose}
           role="dialog"
           aria-modal="true"
           aria-labelledby="project-modal-title"
         >
           <motion.div
-            className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto cursor-default glass-card p-6 sm:p-8 rounded-2xl shadow-2xl border border-black/10 dark:border-white/15 bg-white/95 dark:bg-black/95 backdrop-blur-3xl text-black dark:text-white"
-            initial={{ scale: 0.92, opacity: 0, y: 15 }}
+            className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto cursor-default p-6 sm:p-8 rounded-2xl shadow-2xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)]"
+            initial={shouldReduceMotion ? false : { scale: 0.96, opacity: 0, y: 10 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.92, opacity: 0, y: 15 }}
-            transition={{ type: 'spring', damping: 26, stiffness: 320 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0.96, opacity: 0, y: 10 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.18 }}
             onClick={(e: React.MouseEvent) => e.stopPropagation()}
           >
-            {/* Close Button */}
             <button
+              ref={closeButtonRef}
+              type="button"
               onClick={onClose}
-              className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center rounded-full glass-btn text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-all z-20 shadow-md"
+              className="editorial-btn absolute top-4 right-4 w-9 h-9 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] z-20"
               aria-label="Close project modal"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
 
-            <span className="text-[11px] font-mono font-extrabold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-1.5 block">
-              {project.category}
-            </span>
-            <h2 id="project-modal-title" className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-4 pr-10 break-words font-display">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--text-muted)] mb-2 pr-10">
+              <span>{project.category}</span>
+              {timeframe && <span>· {timeframe}</span>}
+              {project.role && <span>· {project.role}</span>}
+            </div>
+
+            <h2
+              id="project-modal-title"
+              className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-5 pr-10 break-words font-display"
+            >
               {project.title}
             </h2>
 
-            {project.thumbnail && (
-              <img
-                src={project.thumbnail}
-                alt={project.title}
-                className="w-full h-56 sm:h-72 object-cover rounded-xl border border-white/15 mb-5 shadow-lg"
-              />
-            )}
+            <div className="mb-5">
+              <ProjectVisual project={project} compact />
+            </div>
 
-            <p className="text-sm sm:text-base leading-relaxed text-gray-700 dark:text-gray-300 mb-6 font-normal text-balance">
+            <p className="text-sm sm:text-base leading-relaxed text-[var(--text-muted)] mb-5 text-balance">
               {project.description}
             </p>
 
             {project.technologies && project.technologies.length > 0 && (
               <div className="mb-6">
-                <h4 className="text-xs uppercase tracking-wider font-extrabold text-gray-500 dark:text-gray-400 mb-2.5">
-                  Technologies Used:
-                </h4>
-                <ul className="flex flex-wrap gap-2">
+                <h3 className="text-xs font-mono uppercase tracking-wider font-semibold text-[var(--text-muted)] mb-2">
+                  Stack
+                </h3>
+                <ul className="flex flex-wrap gap-1.5">
                   {project.technologies.map((tech, index) => (
-                    <li key={index} className="glass-tag text-xs px-3 py-1 rounded-full font-medium">
+                    <li
+                      key={index}
+                      className="text-xs font-mono px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--surface-hover)] text-[var(--text)]"
+                    >
                       {tech}
                     </li>
                   ))}
@@ -104,15 +122,23 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
               </div>
             )}
 
-            <div className="flex flex-wrap sm:flex-nowrap justify-between gap-3 pt-2">
+            <div className="flex flex-wrap gap-3 pt-4 border-t border-[var(--border)]">
+              <Link
+                to={`/projects/${project.slug || project.id}`}
+                onClick={onClose}
+                className="flex-1 text-center py-2.5 px-4 rounded-lg text-sm font-bold bg-[var(--text)] text-[var(--bg)] hover:opacity-90 transition-opacity"
+              >
+                Full Case Study
+              </Link>
               {project.liveDemo && project.liveDemo !== '#' && (
                 <a
                   href={project.liveDemo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="glass-btn flex-1 text-center py-2.5 px-4 rounded-xl text-sm font-bold transition-all hover:scale-[1.02] shadow-md"
+                  className="editorial-btn gap-1.5 flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold"
                 >
-                  Live Demo →
+                  <span>Live Deployment</span>
+                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                 </a>
               )}
               {project.githubRepo && project.githubRepo !== '#' && (
@@ -120,9 +146,10 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
                   href={project.githubRepo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="glass-btn flex-1 text-center py-2.5 px-4 rounded-xl text-sm font-bold transition-all hover:scale-[1.02] shadow-md"
+                  className="editorial-btn gap-1.5 flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold"
                 >
-                  GitHub Repository ↗
+                  <span>Source Code</span>
+                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                 </a>
               )}
             </div>

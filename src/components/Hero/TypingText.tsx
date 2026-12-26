@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 interface TypingTextProps {
   text: string;
@@ -8,47 +8,17 @@ interface TypingTextProps {
 }
 
 const TypingText: React.FC<TypingTextProps> = ({ text, className, as = 'h1' }) => {
-  const textVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.05,
-      },
-    },
-  };
-
-  const letterVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-    },
-  };
-
+  const shouldReduceMotion = useReducedMotion();
   const MotionTag = motion[as] as typeof motion.h1;
-
-  const words = text.split(' ');
 
   return (
     <MotionTag
       className={className}
-      variants={textVariants}
-      initial="hidden"
-      animate="visible"
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: shouldReduceMotion ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
     >
-      {words.map((word, wIndex) => (
-        <span key={wIndex} className="inline-block whitespace-nowrap">
-          {word.split('').map((char, cIndex) => (
-            <motion.span key={cIndex} variants={letterVariants} className="inline-block">
-              {char}
-            </motion.span>
-          ))}
-          {wIndex < words.length - 1 && (
-            <span className="inline-block">&nbsp;</span>
-          )}
-        </span>
-      ))}
+      {text}
     </MotionTag>
   );
 };

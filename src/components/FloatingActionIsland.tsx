@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { ThemeToggle } from "./ThemeToggle";
 import { useCMS } from "../cms/CMSContext";
 
@@ -14,19 +15,29 @@ export function FloatingActionIsland() {
     return null;
   }
 
-  const resumeUrl = cmsData.hero.resumeUrl || "https://drive.google.com/file/d/1MwlG95bm4T963YPAS6rVrX8gYdeTDHah/view?usp=sharing";
+  const resumeUrl =
+    cmsData.hero.resumeUrl ||
+    "https://drive.google.com/file/d/1MwlG95bm4T963YPAS6rVrX8gYdeTDHah/view?usp=sharing";
 
   return (
-    <div className="fixed bottom-6 inset-x-0 z-50 flex md:hidden justify-center pointer-events-none">
-      <div className="flex items-center gap-4 px-4 py-2 rounded-full bg-white/85 dark:bg-black/85 backdrop-blur-3xl shadow-2xl border border-black/10 dark:border-white/10 pointer-events-auto transition-all duration-300">
-        <ThemeToggle />
+    <div className="fixed bottom-4 inset-x-0 z-40 flex lg:hidden justify-center pointer-events-none px-4 pb-[env(safe-area-inset-bottom)]">
+      <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-[var(--surface)]/95 backdrop-blur-md border border-[var(--border-strong)] shadow-sm pointer-events-auto">
+        <div className="flex items-center justify-center min-w-[44px] min-h-[44px]">
+          <ThemeToggle />
+        </div>
+        <Link
+          to="/projects"
+          className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-full font-mono text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap"
+        >
+          Projects
+        </Link>
         <a
           href={resumeUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center px-5 py-2 rounded-full font-mono text-[13px] font-bold transition-transform hover:scale-105 bg-black dark:bg-white text-white dark:text-black shadow-lg"
+          className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-full font-mono text-xs font-semibold bg-[var(--text)] text-[var(--bg)] hover:opacity-90 transition-opacity whitespace-nowrap"
         >
-          Download Resume
+          Résumé ↗
         </a>
       </div>
     </div>

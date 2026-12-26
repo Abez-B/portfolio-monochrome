@@ -8,11 +8,12 @@ interface CMSContextType {
   resetCMS: () => void;
 }
 
+const DATA_VERSION = 'v13_thirukkural_fastlane';
+
 const CMSContext = createContext<CMSContextType | undefined>(undefined);
 
 export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cmsData, setCmsData] = useState<CMSData>(() => {
-    const DATA_VERSION = 'v5_exact_frontend_parity';
     try {
       const currentVer = localStorage.getItem('portfolio-cms-version');
       if (currentVer !== DATA_VERSION) {
@@ -22,7 +23,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       const stored = localStorage.getItem('portfolio-cms-data');
       if (stored) {
-        const parsed = JSON.parse(stored) as CMSData;
+        const parsed = JSON.parse(stored) as Partial<CMSData>;
         return {
           ...defaultCMSData,
           ...parsed,
@@ -41,6 +42,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     try {
+      localStorage.setItem('portfolio-cms-version', DATA_VERSION);
       localStorage.setItem('portfolio-cms-data', JSON.stringify(cmsData));
     } catch (e) {
       console.error('Error saving CMS data to localStorage:', e);
@@ -48,12 +50,25 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [cmsData]);
 
   const updateCMS = (patch: Partial<CMSData>) => {
-    setCmsData(prev => ({ ...prev, ...patch }));
+    setCmsData((prev) => ({
+      ...prev,
+      ...patch,
+      hero: patch.hero ? { ...prev.hero, ...patch.hero } : prev.hero,
+      about: patch.about ? { ...prev.about, ...patch.about } : prev.about,
+      contact: patch.contact ? { ...prev.contact, ...patch.contact } : prev.contact,
+      footer: patch.footer ? { ...prev.footer, ...patch.footer } : prev.footer,
+      meta: patch.meta ? { ...prev.meta, ...patch.meta } : prev.meta,
+    }));
   };
 
   const resetCMS = () => {
     setCmsData(defaultCMSData);
-    localStorage.removeItem('portfolio-cms-data');
+    try {
+      localStorage.setItem('portfolio-cms-version', DATA_VERSION);
+      localStorage.setItem('portfolio-cms-data', JSON.stringify(defaultCMSData));
+    } catch (e) {
+      console.error('Error resetting CMS data in localStorage:', e);
+    }
   };
 
   return (
