@@ -8,7 +8,7 @@ interface CMSContextType {
   resetCMS: () => void;
 }
 
-const DATA_VERSION = 'v18_emailjs_sunflower_dual_templates';
+const DATA_VERSION = 'v19_chill_lowercase_about_bio';
 
 const mergeCMSData = (base: CMSData, patch: Partial<CMSData>): CMSData => ({
   ...base,

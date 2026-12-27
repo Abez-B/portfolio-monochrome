@@ -32,6 +32,8 @@ code, .font-mono, pre {
   --bg: #F8F7F4;
   --surface: #FFFFFF;
   --surface-hover: #F1EFEA;
+  --surface-card: rgba(255, 255, 255, 0.56);
+  --surface-card-hover: rgba(248, 247, 244, 0.78);
   --border: rgba(24, 24, 27, 0.15);
   --border-strong: rgba(24, 24, 27, 0.28);
   --text: #18181B;
@@ -45,6 +47,8 @@ code, .font-mono, pre {
   --bg: #18181B;
   --surface: #202024;
   --surface-hover: #27272C;
+  --surface-card: rgba(32, 32, 36, 0.54);
+  --surface-card-hover: rgba(39, 39, 44, 0.78);
   --border: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.20);
   --text: #F4F4F5;
@@ -111,16 +115,18 @@ code, .font-mono, pre {
   color: var(--text);
 }
 
-/* Compact Victor Eke-style editorial tile */
+/* Translucent editorial card surface so ambient sunflower & wind petals peek through */
 .editorial-tile {
-  background: var(--surface);
+  background: var(--surface-card);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   border: 1px solid var(--border);
   transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
 }
 
 .editorial-tile:hover {
   border-color: var(--border-strong);
-  background: var(--surface-hover);
+  background: var(--surface-card-hover);
 }
 
 /* Subtle clean editorial button */

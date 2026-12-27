@@ -20,6 +20,7 @@ const Skills = lazy(() => import('./components/Skills/Skills'));
 const Experience = lazy(() => import('./components/Experience/Experience'));
 const ProjectDetail = lazy(() => import('./components/Projects/ProjectDetail'));
 const AdminPanel = lazy(() => import('./cms/AdminPanel'));
+const AbiSecret = lazy(() => import('./components/Abi/AbiSecret'));
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -200,6 +201,7 @@ const App: React.FC = () => {
     >
       <Routes>
         <Route path="/admin" element={<AdminPanel />} />
+        <Route path="/abi" element={<AbiSecret />} />
         <Route path="/*" element={<MainPortfolio />} />
       </Routes>
     </Suspense>

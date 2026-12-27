@@ -184,6 +184,10 @@ test('renders articulated sunflower, progresses over time, and recovers when wat
     const wrapper = container.querySelector('[data-sunflower-stage]');
     expect(wrapper).toBeInTheDocument();
     expect(wrapper).toHaveAttribute('data-sunflower-stage', '0');
+    const canvases = container.querySelectorAll('canvas');
+    expect(canvases.length).toBeGreaterThanOrEqual(3);
+    expect(canvases[1].className).toContain('z-[2]');
+    expect(canvases[2].className).toContain('z-[3]');
     expect(screen.queryByRole('button', { name: /Water the sunflower/i })).not.toBeInTheDocument();
 
     // Advance to Stage 1 threshold (18s): droplet appears, final-stage guide stays hidden
@@ -277,6 +281,15 @@ test('allows editing sidebar handle, hero heading, and interactive CMS fields dy
   fireEvent.click(screen.getByRole('button', { name: /Apply CMS Edit/i }));
   expect(screen.getAllByText('custom.dev').length).toBeGreaterThanOrEqual(1);
   expect(screen.getByRole('heading', { name: /Hello CMS World!/i })).toBeInTheDocument();
+});
+
+test('renders casual all-lowercase About bio highlighting FOSS, Linux, AI, and gaming', async () => {
+  renderAtRoute('/about');
+
+  const bioPara1 = await screen.findByText(/i'm bharath — a chill linux and foss guy/i);
+  const bioPara2 = screen.getByText(/always around\./i);
+  expect(bioPara1.textContent).toBe(bioPara1.textContent?.toLowerCase());
+  expect(bioPara2.textContent).toBe(bioPara2.textContent?.toLowerCase());
 });
 
 test('delivers via EmailJS when primary mailer succeeds quickly without hitting FormSubmit', async () => {
@@ -483,5 +496,46 @@ test('sends optional EmailJS auto-reply template after notification when configu
     expect(emailJsSpy.mock.calls[1][1]).toBe('template_reply123');
   } finally {
     emailJsSpy.mockRestore();
+  }
+});
+
+test('renders unlisted /abi easter egg with Love You Abinaya, sunflower, no controls, and auto-cycling large love GIFs', async () => {
+  jest.useFakeTimers();
+  try {
+    const { container } = renderAtRoute('/abi');
+
+    expect(
+      await screen.findByRole('heading', { name: /Love You Abinaya/i })
+    ).toBeInTheDocument();
+
+    // Unlisted: no portfolio sidebar, nav links, slider dots, next button, or slide counter
+    expect(screen.queryByRole('complementary', { name: /Primary sidebar/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('complementary', { name: /Random Linux meme popup/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Next love GIF/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/01 \/ 10/)).not.toBeInTheDocument();
+
+    // Sunflower is mounted and visible
+    expect(container.querySelector('[data-sunflower-stage]')).toBeInTheDocument();
+
+    // Displays large GIF and advances automatically without manual controls
+    const firstImg = container.querySelector('main img');
+    expect(firstImg?.getAttribute('src')).toContain('besito-catlove.gif');
+
+    act(() => {
+      jest.advanceTimersByTime(3900);
+    });
+    const secondImg = container.querySelector('main img');
+    expect(secondImg?.getAttribute('src')).toContain('sped-up-kiss-cute-cat-kitten');
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test('keeps /abi unlisted from home navigation and links', () => {
+  renderAtRoute('/');
+  const links = screen.getAllByRole('link');
+  for (const link of links) {
+    expect(link.getAttribute('href')).not.toContain('/abi');
   }
 });

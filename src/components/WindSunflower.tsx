@@ -56,9 +56,9 @@ const LEAF_RIGHT_PIVOT_LOCAL = {
 };
 
 const STALK_SLICES = 36;
-const MAX_PETALS_DESKTOP = 40;
-const MAX_PETALS_MOBILE = 15;
-const MAX_WISPS = 6;
+const MAX_PETALS_DESKTOP = 60;
+const MAX_PETALS_MOBILE = 26;
+const MAX_WISPS = 7;
 const MAX_DROPLETS = 44;
 const MAX_SPLASH_BEADS = 44;
 
@@ -435,28 +435,28 @@ export const WindSunflower: React.FC = () => {
       }
 
       const center = getDiskScreenCenter();
-      const emitTheta = -Math.PI * 0.15 + (Math.random() - 0.5) * Math.PI * 1.45;
-      const emitR = (135 + Math.random() * 115) * center.scale;
-      const sizeScale = (isMobile ? 0.3 : 0.38) * (0.78 + Math.random() * 0.44);
-      const zDepth = 0.65 + Math.random() * 0.6;
+      const emitTheta = -Math.PI * 0.12 + (Math.random() - 0.5) * Math.PI * 1.55;
+      const emitR = (115 + Math.random() * 145) * center.scale;
+      const sizeScale = (isMobile ? 0.33 : 0.43) * (0.82 + Math.random() * 0.44);
+      const zDepth = 0.58 + Math.random() * 0.72;
 
       slot.active = true;
       slot.spriteIdx = Math.floor(Math.random() * PETAL_SRCS.length);
       slot.x = center.x + Math.cos(emitTheta) * emitR;
       slot.y = center.y + Math.sin(emitTheta) * emitR;
       slot.z = zDepth;
-      slot.vx = -(90 + windStrength * 270 + Math.random() * 110) * zDepth;
-      slot.vy = -30 - windStrength * 65 + (Math.random() - 0.45) * 90;
-      slot.vz = (Math.random() - 0.5) * 0.16;
-      slot.angle = emitTheta + Math.PI * 0.5 + (Math.random() - 0.5) * 0.8;
-      slot.omega = (Math.random() - 0.5) * (3.2 + windStrength * 3.5);
+      slot.vx = -(120 + windStrength * 280 + Math.random() * 140) * zDepth;
+      slot.vy = -55 - windStrength * 75 + (Math.random() - 0.4) * 125;
+      slot.vz = (Math.random() - 0.5) * 0.18;
+      slot.angle = emitTheta + Math.PI * 0.5 + (Math.random() - 0.5) * 0.9;
+      slot.omega = (Math.random() - 0.5) * (3.6 + windStrength * 3.8);
       slot.tumble = Math.random() * Math.PI * 2;
-      slot.tumbleSpeed = (1.6 + windStrength * 2.2) * (Math.random() < 0.5 ? 1 : -1);
+      slot.tumbleSpeed = (1.8 + windStrength * 2.4) * (Math.random() < 0.5 ? 1 : -1);
       slot.swirlPhase = Math.random() * Math.PI * 2;
-      slot.swirlFreq = 1.6 + Math.random() * 1.8;
+      slot.swirlFreq = 1.7 + Math.random() * 2.1;
       slot.scale = sizeScale;
       slot.age = 0;
-      slot.maxAge = 4.2 + Math.random() * 2.8;
+      slot.maxAge = 5.2 + Math.random() * 3.4;
     };
 
     const emitWindWisp = (windStrength: number, stationaryNeutral = false, preSeedAge = 0) => {
@@ -595,25 +595,29 @@ export const WindSunflower: React.FC = () => {
       sim.leafLeftVel += sign * normImpulse * 0.22;
       sim.leafRightVel += -sign * normImpulse * 0.2;
 
-      // Shed petals ONLY when scrolling/swiping
+      // Shed natural balanced stream of swirling petals ONLY when scrolling/swiping
       if (sim.burstCooldown <= 0 && !reducedMotionQuery.matches) {
         const isMobile = metrics.viewportW < 640;
         const limit = isMobile ? MAX_PETALS_MOBILE : MAX_PETALS_DESKTOP;
         const activeNow = countActivePetals(limit);
-        const burstCount = clamp(Math.round(1 + normImpulse * (isMobile ? 2 : 3.2)), 1, 4);
+        const burstCount = clamp(
+          Math.round((isMobile ? 1 : 2) + normImpulse * (isMobile ? 2.2 : 4.0)),
+          isMobile ? 1 : 2,
+          isMobile ? 4 : 6
+        );
 
         for (let b = 0; b < burstCount && activeNow + b < limit; b++) {
-          emitScrollPetal(Math.max(sim.scrollImpulse, 0.25));
+          emitScrollPetal(Math.max(sim.scrollImpulse, 0.26));
         }
 
-        if (normImpulse > 0.3 && sim.wispCooldown <= 0) {
+        if (normImpulse > 0.25 && sim.wispCooldown <= 0) {
           emitWindWisp(normImpulse, false, 0);
-          sim.wispCooldown = 0.48;
+          sim.wispCooldown = 0.42;
         }
 
-        sim.burstCooldown = lerp(0.24, 0.09, normImpulse);
+        sim.burstCooldown = lerp(0.18, 0.065, normImpulse);
         // Active scrolling visibly accelerates withering progression
-        sim.activeAgeSec += normImpulse * 3.0;
+        sim.activeAgeSec += normImpulse * 2.1;
         syncStageProgress();
       }
     };
@@ -908,9 +912,9 @@ export const WindSunflower: React.FC = () => {
         p.tumble += p.tumbleSpeed * dt;
 
         const lifeRatio = p.age / p.maxAge;
-        const fadeIn = clamp(p.age / 0.25, 0, 1);
+        const fadeIn = clamp(p.age / 0.22, 0, 1);
         const fadeOut = lifeRatio > 0.72 ? clamp((1 - lifeRatio) / 0.28, 0, 1) : 1;
-        const alpha = fadeIn * fadeOut * (isDark ? 0.86 : 0.9);
+        const alpha = fadeIn * fadeOut * (isDark ? 0.85 : 0.88);
         if (alpha <= 0.01) continue;
 
         const slot = petalSlots[p.spriteIdx];
@@ -1228,7 +1232,7 @@ export const WindSunflower: React.FC = () => {
         ref={flowerWrapperRef}
         aria-hidden="true"
         data-sunflower-stage={displayStage}
-        className="fixed bottom-0 right-0 z-[1] pointer-events-none select-none w-[288px] sm:w-[294px] md:w-[298px] lg:w-[304px] xl:w-[324px] aspect-[575/800] translate-x-5 sm:translate-x-4 translate-y-3"
+        className="fixed bottom-0 right-0 z-[1] pointer-events-none select-none w-[236px] sm:w-[268px] md:w-[292px] lg:w-[304px] xl:w-[324px] aspect-[575/800] translate-x-5 sm:translate-x-4 translate-y-3"
       >
         <canvas
           ref={flowerCanvasRef}
@@ -1245,16 +1249,17 @@ export const WindSunflower: React.FC = () => {
       <canvas
         ref={windCanvasRef}
         aria-hidden="true"
-        className="fixed inset-0 z-20 pointer-events-none select-none w-full h-full"
+        className="fixed inset-0 z-[2] pointer-events-none select-none w-full h-full"
         style={{
           filter: theme === 'dark' ? DARK_FILTER : LIGHT_FILTER,
+          opacity: 'var(--sunflower-opacity)',
         }}
       />
 
       <canvas
         ref={waterCanvasRef}
         aria-hidden="true"
-        className="fixed inset-0 z-[25] pointer-events-none select-none w-full h-full"
+        className="fixed inset-0 z-[3] pointer-events-none select-none w-full h-full"
       />
 
       {showWaterDroplet && (

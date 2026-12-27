@@ -109,8 +109,8 @@ export const defaultCMSData: CMSData = {
   },
   about: {
     heading: 'About Me',
-    bio1: "I'm an AI/ML Engineer and final-year B.Tech Information Technology student at Government College of Engineering, Erode (7.67 CGPA), joining Finconvenio Services (Finequs) as an AI Engineering Intern on the Flocamo team in Chennai. Previously, I interned as a Junior AI Engineer at Techedusy Private Limited, building SIGMA Bot — an offline speech-to-speech AI pipeline with LiveKit, Silero VAD, FasterWhisper, Piper TTS, and Ollama containerized with CUDA and Docker.",
-    bio2: "Across projects and home-lab systems work, I build GPU-accelerated OCR and hybrid search pipelines (PyTorch, CUDA, FAISS, ChromaDB, FastAPI), mentor 100+ students through the GCE Erode FOSS Club, and run reproducible KVM/QEMU, Docker, and Nginx deployments across Linux (Ubuntu, Debian, RHEL).",
+    bio1: "i'm bharath — a chill linux and foss guy who likes playing games (mostly fortnite when i'm off the keyboard) and messing around with self-hosted servers until they break and teach me something new. i'm in my final year of b.tech it at gce erode and joining finequs on the flocamo team in chennai as an ai engineering intern. earlier i interned at techedusy building sigma bot, an offline voice-to-voice ai pipeline with livekit, silero vad, fasterwhisper, piper tts, and ollama inside cuda docker containers.",
+    bio2: "most of my side projects are gpu-accelerated ocr and hybrid search pipelines (pytorch, cuda, faiss, chromadb, fastapi), mentoring 100+ folks through the gce erode foss club, and spinning up kvm/qemu, docker, and nginx setups on ubuntu, debian, and rhel. if you want to talk linux, ai pipelines, open source, or run a game, i'm always around.",
     fossgceeTitle: "Founder & Infrastructure Lead — FOSS Club, GCE Erode",
     fossgceeDescription: "Started the Free and Open Source Software Club at GCE Erode, mentoring 100+ students in Git, web dev, and Linux. Deployed club services (Next.js) on cloud Linux VMs with Docker, Nginx (SSL), systemd, automated backups, and GitHub Actions CI/CD.",
     fossgceeLink: "https://fossgcee.is-local.org/",
