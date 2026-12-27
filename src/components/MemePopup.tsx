@@ -111,7 +111,6 @@ export const MemePopup: React.FC = () => {
   const [hasShownOnce, setHasShownOnce] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [loaded, setLoaded] = useState(false);
   const errorCountRef = useRef<number>(0);
   const timerRef = useRef<number | null>(null);
 
@@ -125,13 +124,6 @@ export const MemePopup: React.FC = () => {
   useEffect(() => {
     if (dismissed || MEME_ITEMS.length === 0) return undefined;
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReducedMotion) return undefined;
-
     clearScheduled();
 
     if (!open) {
@@ -139,7 +131,6 @@ export const MemePopup: React.FC = () => {
       timerRef.current = window.setTimeout(() => {
         setHasShownOnce(true);
         errorCountRef.current = 0;
-        setLoaded(false);
         setIndex(drawNextMemeIndex(deckRef));
         setOpen(true);
       }, delay);
@@ -165,19 +156,18 @@ export const MemePopup: React.FC = () => {
 
   const handleLoad = () => {
     errorCountRef.current = 0;
-    setLoaded(true);
   };
 
   const handleError = () => {
     errorCountRef.current += 1;
     if (errorCountRef.current >= 2 && index !== LOCAL_FALLBACK_IDX) {
-      setLoaded(false);
       setIndex(LOCAL_FALLBACK_IDX);
       return;
     }
     if (MEME_ITEMS.length > 1 && errorCountRef.current < 3) {
-      setLoaded(false);
       setIndex(drawNextMemeIndex(deckRef));
+    } else if (index !== LOCAL_FALLBACK_IDX) {
+      setIndex(LOCAL_FALLBACK_IDX);
     } else {
       setOpen(false);
     }
@@ -188,9 +178,7 @@ export const MemePopup: React.FC = () => {
       aria-label="Random Linux meme popup"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`fixed bottom-3 left-3 sm:bottom-5 sm:left-5 lg:left-4 lg:bottom-14 z-40 w-auto max-w-[165px] sm:max-w-[230px] lg:max-w-[244px] min-w-[120px] rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 shadow-2xl transition-opacity duration-200 ${
-        loaded ? 'opacity-100' : 'opacity-0'
-      }`}
+      className="fixed bottom-3 left-3 sm:bottom-5 sm:left-5 lg:left-4 lg:bottom-14 z-40 w-auto max-w-[165px] sm:max-w-[230px] lg:max-w-[244px] min-w-[120px] rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 shadow-2xl transition-opacity duration-200 opacity-100"
     >
       <button
         type="button"
@@ -202,6 +190,7 @@ export const MemePopup: React.FC = () => {
         <img
           src={mediaSrc}
           alt={current.alt}
+          decoding="async"
           onLoad={handleLoad}
           onError={handleError}
           className="max-w-full max-h-40 sm:max-h-48 lg:max-h-44 w-auto h-auto object-contain block mx-auto"

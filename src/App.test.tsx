@@ -777,3 +777,38 @@ test('triggers scroll petal shedding on precision touchpad wheel ticks, DOM_DELT
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: prevH });
   }
 });
+
+test('shows random meme popups even when OS prefers-reduced-motion: reduce is active', () => {
+  jest.useFakeTimers();
+  const prevMatchMedia = window.matchMedia;
+
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: jest.fn().mockImplementation((query: string) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    })),
+  });
+
+  try {
+    renderAtRoute('/');
+    act(() => {
+      jest.advanceTimersByTime(3600);
+    });
+    const popup = screen.getByRole('complementary', { name: /Random Linux meme popup/i });
+    expect(popup).toBeInTheDocument();
+    expect(popup.querySelector('img')?.getAttribute('src')).toBeTruthy();
+  } finally {
+    jest.useRealTimers();
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: prevMatchMedia,
+    });
+  }
+});

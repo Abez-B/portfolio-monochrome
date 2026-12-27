@@ -34,13 +34,6 @@ const AbiSecret: React.FC<AbiSecretProps> = ({ gifs = ABI_LOVE_GIFS }) => {
   useEffect(() => {
     if (safeGifs.length <= 1 || isHovered) return undefined;
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReducedMotion) return undefined;
-
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % safeGifs.length);
     }, CYCLE_INTERVAL_MS);
