@@ -212,22 +212,22 @@ export const WindSunflower: React.FC = () => {
       loaded: false,
     }));
 
-    const attachLoader = (slot: LoadedImageSlot, src: string, isBaseAsset = false) => {
+    const attachLoader = (slot: LoadedImageSlot, src: string) => {
       slot.img.decoding = 'async';
       slot.img.onload = () => {
         if (isDisposed) return;
         slot.loaded = true;
-        if (isBaseAsset && reducedMotionQuery.matches) {
-          renderStaticReduced();
-        }
       };
       slot.img.src = src;
+      if (slot.img.complete && slot.img.naturalWidth > 0) {
+        slot.loaded = true;
+      }
     };
 
-    attachLoader(crownSlots[0], CROWN_STAGE_SRCS[0], true);
-    attachLoader(stalkSlot, stalkSrc, true);
-    attachLoader(leafLeftSlot, leafLeftSrc, true);
-    attachLoader(leafRightSlot, leafRightSrc, true);
+    attachLoader(crownSlots[0], CROWN_STAGE_SRCS[0]);
+    attachLoader(stalkSlot, stalkSrc);
+    attachLoader(leafLeftSlot, leafLeftSrc);
+    attachLoader(leafRightSlot, leafRightSrc);
     for (let s = 1; s < CROWN_STAGE_SRCS.length; s++) {
       attachLoader(crownSlots[s], CROWN_STAGE_SRCS[s]);
     }
@@ -496,9 +496,9 @@ export const WindSunflower: React.FC = () => {
           w.arch = (Math.random() - 0.5) * 34;
           w.phase = Math.random() * Math.PI * 2;
           w.alphaMax = clamp(
-            (stationaryNeutral ? 0.21 : 0.24) + windStrength * 0.16,
-            0.2,
-            0.38
+            (stationaryNeutral ? 0.28 : 0.32) + windStrength * 0.18,
+            0.26,
+            0.46
           );
           w.age = preSeedAge;
           w.maxAge = stationaryNeutral ? 2.6 + Math.random() * 1.1 : 1.4 + Math.random() * 0.7;
@@ -507,15 +507,16 @@ export const WindSunflower: React.FC = () => {
       }
     };
 
-    // Pre-seed gentle neutral wisps & desktop petals so mild breeze is visible on load
+    // Pre-seed gentle neutral wisps & laptop/desktop petals so mild breeze is visible on load
     const initialWispCount = metrics.viewportW >= 1024 ? 5 : 2;
     for (let i = 0; i < initialWispCount; i++) {
-      emitWindWisp(0.24 + (i % 2) * 0.06, true, 0.25 + i * 0.32);
+      emitWindWisp(0.28 + (i % 2) * 0.08, true, 0.25 + i * 0.32);
     }
-    if (metrics.viewportW >= 1280 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      emitScrollPetal(0.32, true, 0.6);
-      emitScrollPetal(0.28, true, 1.7);
-      emitScrollPetal(0.35, true, 2.8);
+    if (metrics.viewportW >= 1024) {
+      emitScrollPetal(0.36, true, 0.45);
+      emitScrollPetal(0.32, true, 1.35);
+      emitScrollPetal(0.38, true, 2.25);
+      emitScrollPetal(0.34, true, 3.05);
     }
 
     const spawnRainSplash = (x: number, y: number, scale: number) => {
@@ -619,8 +620,9 @@ export const WindSunflower: React.FC = () => {
       sim.leafLeftVel += sign * normImpulse * 0.22;
       sim.leafRightVel += -sign * normImpulse * 0.2;
 
-      // Shed natural balanced stream of swirling petals ONLY when scrolling/swiping
-      if (sim.burstCooldown <= 0 && !reducedMotionQuery.matches) {
+      const scrollImpacted = !reducedMotionQuery.matches;
+      // Shed natural balanced stream of swirling petals when scrolling/swiping
+      if (sim.burstCooldown <= 0 && scrollImpacted) {
         const isMobile = metrics.viewportW < 640;
         const limit = isMobile ? MAX_PETALS_MOBILE : MAX_PETALS_DESKTOP;
         const activeNow = countActivePetals(limit);
@@ -728,7 +730,7 @@ export const WindSunflower: React.FC = () => {
         const pivotCanvasX = baseX + LEAF_LEFT_PIVOT_ABS.x * s + nodeBendPx;
         const pivotCanvasY = LEAF_LEFT_PIVOT_ABS.y * s + nodeDropPx;
 
-        const totalAngleL = clamp(slopeL * 0.48 + leafLAngle - droopFraction * 0.025, -0.115, 0.115);
+        const totalAngleL = clamp(slopeL * 0.52 + leafLAngle - droopFraction * 0.025, -0.145, 0.145);
         const foreshortenL = 1 - Math.abs(leafLAngle) * 0.14;
 
         flowerCtx.save();
@@ -756,7 +758,7 @@ export const WindSunflower: React.FC = () => {
         const pivotCanvasX = baseX + LEAF_RIGHT_PIVOT_ABS.x * s + nodeBendPx;
         const pivotCanvasY = LEAF_RIGHT_PIVOT_ABS.y * s + nodeDropPx;
 
-        const totalAngleR = clamp(slopeR * 0.48 + leafRAngle + droopFraction * 0.03, -0.115, 0.115);
+        const totalAngleR = clamp(slopeR * 0.52 + leafRAngle + droopFraction * 0.03, -0.145, 0.145);
         const foreshortenR = 1 - Math.abs(leafRAngle) * 0.12;
 
         flowerCtx.save();
@@ -812,9 +814,9 @@ export const WindSunflower: React.FC = () => {
       const crownDrawH = CROWN_SIZE.h * s;
       const neckSlope = stemTangentAngle(CROWN_NECK_PIVOT.y, tipBendRef);
       const headAngle = clamp(
-        neckSlope * 0.62 + headLagRad - droopFraction * 0.048,
-        -0.14,
-        0.14
+        neckSlope * 0.68 + headLagRad - droopFraction * 0.048,
+        -0.18,
+        0.18
       );
 
       const neckCanvasX = baseX + CROWN_NECK_PIVOT.x * s + tipBendPx;
@@ -847,14 +849,6 @@ export const WindSunflower: React.FC = () => {
         }
       }
       flowerCtx.restore();
-    };
-
-    const renderStaticReduced = () => {
-      windCtx.setTransform(metrics.windDpr, 0, 0, metrics.windDpr, 0, 0);
-      windCtx.clearRect(0, 0, metrics.viewportW, metrics.viewportH);
-      waterCtx.setTransform(metrics.windDpr, 0, 0, metrics.windDpr, 0, 0);
-      waterCtx.clearRect(0, 0, metrics.viewportW, metrics.viewportH);
-      drawArticulatedSunflower(0, 0, 0, 0, 0);
     };
 
     // 7. Smooth arched atmospheric wind wisps (Right -> Left) & full-viewport flying petals
@@ -909,7 +903,12 @@ export const WindSunflower: React.FC = () => {
       const vh = metrics.viewportH;
       const isDark = isDarkRef.current;
       const petalLimit = vw < 640 ? MAX_PETALS_MOBILE : MAX_PETALS_DESKTOP;
-      const windForce = clamp(sim.scrollImpulse * 0.95 + sim.gust * 0.45, 0.06, 1.35);
+      const isReducedMotion = reducedMotionQuery.matches;
+      const windForce = clamp(
+        (isReducedMotion ? sim.wind * 0.42 : sim.wind * 0.72 + sim.scrollImpulse * 0.95 + sim.gust * 0.45),
+        0.16,
+        1.4
+      );
 
       for (let i = 0; i < petalLimit; i++) {
         const p = petals[i];
@@ -939,7 +938,7 @@ export const WindSunflower: React.FC = () => {
         const lifeRatio = p.age / p.maxAge;
         const fadeIn = clamp(p.age / 0.22, 0, 1);
         const fadeOut = lifeRatio > 0.72 ? clamp((1 - lifeRatio) / 0.28, 0, 1) : 1;
-        const alpha = fadeIn * fadeOut * (isDark ? 0.85 : 0.88);
+        const alpha = fadeIn * fadeOut * (isDark ? 0.78 : 0.85);
         if (alpha <= 0.01) continue;
 
         const slot = petalSlots[p.spriteIdx];
@@ -1069,18 +1068,13 @@ export const WindSunflower: React.FC = () => {
     };
 
     const ageIntervalId = window.setInterval(() => {
-      if (isDisposed || document.hidden || reducedMotionQuery.matches || sim.isRecovering) return;
+      if (isDisposed || document.hidden || sim.isRecovering) return;
       sim.activeAgeSec += 1;
       syncStageProgress();
     }, 1000);
 
     const stepSimulation = (now: number) => {
       if (isDisposed) return;
-
-      if (reducedMotionQuery.matches) {
-        renderStaticReduced();
-        return;
-      }
 
       if (document.hidden) {
         lastTs = now;
@@ -1090,19 +1084,27 @@ export const WindSunflower: React.FC = () => {
 
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
       lastTs = now;
-      sim.elapsed += dt;
+      const isReducedMotion = reducedMotionQuery.matches;
+      const calmFactor = isReducedMotion ? 0.52 : 1.0;
+      sim.elapsed += dt * (isReducedMotion ? 0.72 : 1.0);
 
       if (sim.burstCooldown > 0) sim.burstCooldown -= dt;
       let activeWisps = 0;
       for (let i = 0; i < MAX_WISPS; i++) {
         if (wisps[i].active) activeWisps++;
       }
-      const isScrolling = sim.scrollImpulse > 0.08;
-      const targetWispCap = metrics.viewportW >= 1600 ? 9 : metrics.viewportW >= 1024 ? 6 : 3;
+      const isScrolling = !isReducedMotion && sim.scrollImpulse > 0.08;
+      const targetWispCap = isReducedMotion
+        ? 4
+        : metrics.viewportW >= 1600
+        ? 9
+        : metrics.viewportW >= 1024
+        ? 6
+        : 3;
       if (sim.wispCooldown > 0) {
         sim.wispCooldown -= dt;
       } else {
-        emitWindWisp(isScrolling ? 0.28 + sim.gust * 0.48 : 0.26, !isScrolling, 0);
+        emitWindWisp(isScrolling ? 0.32 + sim.gust * 0.48 : 0.3 * calmFactor, !isScrolling, 0);
         sim.wispCooldown = isScrolling
           ? 0.36
           : activeWisps < targetWispCap
@@ -1110,17 +1112,24 @@ export const WindSunflower: React.FC = () => {
           : 0.72 + Math.random() * 0.55;
       }
 
-      // On wider desktop screens (where pages may fit with minimal scrolling), let a soft ambient breeze carry a few petals
-      if (metrics.viewportW >= 1024 && !reducedMotionQuery.matches) {
+      // On laptop & desktop viewports (1024px+), let a mild breeze carry petals gently across the screen
+      if (metrics.viewportW >= 1024) {
         if (sim.ambientPetalCooldown > 0) {
           sim.ambientPetalCooldown -= dt;
         } else {
-          const ambientCap = metrics.viewportW >= 1600 ? 14 : 8;
+          const ambientCap = isReducedMotion
+            ? 4
+            : metrics.viewportW >= 1440
+            ? 14
+            : 10;
           if (countActivePetals(MAX_PETALS_DESKTOP) < ambientCap) {
-            emitScrollPetal(0.24 + sim.wind * 0.45, true, 0);
+            emitScrollPetal(0.32 + sim.wind * 0.48, true, 0);
           }
-          sim.ambientPetalCooldown =
-            metrics.viewportW >= 1600 ? 0.85 + Math.random() * 0.65 : 1.25 + Math.random() * 0.85;
+          sim.ambientPetalCooldown = isReducedMotion
+            ? 1.9 + Math.random() * 0.8
+            : metrics.viewportW >= 1440
+            ? 0.72 + Math.random() * 0.5
+            : 0.95 + Math.random() * 0.65;
         }
       }
 
@@ -1131,7 +1140,7 @@ export const WindSunflower: React.FC = () => {
       if (sim.scrollImpulse < 0.002) sim.scrollImpulse = 0;
 
       const stationaryTargetWind =
-        0.24 + 0.095 * Math.sin(t * 0.62) + 0.06 * Math.sin(t * 1.15 + 1.4);
+        (0.3 + 0.11 * Math.sin(t * 0.85) + 0.07 * Math.sin(t * 1.45 + 1.4)) * calmFactor;
       sim.wind += (stationaryTargetWind + sim.gust * 0.45 - sim.wind) * Math.min(1, dt * 3.8);
 
       if (sim.isRecovering) {
@@ -1152,59 +1161,62 @@ export const WindSunflower: React.FC = () => {
       const targetDroop = sim.currentStage / 4;
       sim.droopFraction = lerp(sim.droopFraction, targetDroop, clamp(dt * 1.8, 0, 1));
 
-      // Stationary wind sways neutrally on BOTH sides (scaled gracefully on wide screens); scrolling adds restrained lean
+      // Stationary wind sways neutrally on BOTH sides (scaled gracefully for laptop/desktop widths)
       const desktopSwayBoost =
-        metrics.viewportW >= 1600 ? 1.45 : metrics.viewportW >= 1024 ? 1.25 : 1.0;
-      const scaleFactor = clamp(metrics.flowerVisualW / 300, 0.58, 1.3);
-      const effectiveBreeze = clamp(sim.wind + sim.scrollImpulse * 0.35, 0.1, 0.8);
+        metrics.viewportW >= 1440 ? 1.55 : metrics.viewportW >= 1024 ? 1.38 : 1.15;
+      const scaleFactor = clamp(metrics.flowerVisualW / 300, 0.58, 1.32);
+      const effectiveBreeze = clamp(sim.wind + sim.scrollImpulse * 0.35, 0.12, 0.88);
       const swayHarmonic =
-        Math.sin(t * 0.86) * 0.66 +
-        Math.sin(t * 1.49 + 1.2) * 0.24 +
-        Math.sin(t * 2.35 + 0.5) * 0.1;
+        Math.sin(t * 1.32) * 0.65 +
+        Math.sin(t * 2.15 + 1.1) * 0.25 +
+        Math.sin(t * 3.1 + 0.4) * 0.1;
 
-      const scrollLeanPx = -sim.scrollImpulse * 12.5;
-      const neutralSwayPx = swayHarmonic * (8.8 + effectiveBreeze * 6.0) * desktopSwayBoost;
+      const scrollLeanPx = isReducedMotion ? 0 : -sim.scrollImpulse * 12.5;
+      const neutralSwayPx =
+        swayHarmonic * (11.5 + effectiveBreeze * 7.5) * desktopSwayBoost * calmFactor;
       const targetStemBendPx = clamp(
-        (scrollLeanPx + neutralSwayPx - sim.droopFraction * 3.0) * scaleFactor,
-        -22 * scaleFactor,
-        22 * scaleFactor
+        (scrollLeanPx + neutralSwayPx - sim.droopFraction * 3.2) * scaleFactor,
+        -26 * scaleFactor,
+        26 * scaleFactor
       );
 
-      // Soft botanical spring (calm damped response, never choppy)
-      const stemAccel = (targetStemBendPx - sim.stemBendPx) * 18 - sim.stemBendVel * 5.8;
+      // Smooth responsive botanical spring (fluid across 60Hz–165Hz panels without stiffness or wobble)
+      const stemAccel = (targetStemBendPx - sim.stemBendPx) * 24 - sim.stemBendVel * 5.2;
       sim.stemBendVel += stemAccel * dt;
       sim.stemBendPx += sim.stemBendVel * dt;
 
-      // Subtle head follow lag (symmetrical when stationary)
+      // Subtle crown follow lag (symmetrical when stationary)
       const targetHeadLag = clamp(
-        -sim.stemBendVel * 0.0005 +
-          Math.sin(t * 0.94 - 0.5) * (0.024 + effectiveBreeze * 0.024),
-        -0.062,
-        0.062
+        -sim.stemBendVel * 0.00055 +
+          Math.sin(t * 1.38 - 0.5) * (0.042 + effectiveBreeze * 0.036) * calmFactor,
+        -0.088,
+        0.088
       );
-      const headAccel = (targetHeadLag - sim.headLagRad) * 18 - sim.headLagVel * 5.4;
+      const headAccel = (targetHeadLag - sim.headLagRad) * 22 - sim.headLagVel * 5.0;
       sim.headLagVel += headAccel * dt;
       sim.headLagRad += sim.headLagVel * dt;
 
       // Subtle balanced independent leaf flutter while anchored inside stalk bark
-      const leafScrollPull = -sim.scrollImpulse * 0.025;
+      const leafScrollPull = isReducedMotion ? 0 : -sim.scrollImpulse * 0.025;
       const targetLeafL = clamp(
         leafScrollPull +
-          Math.sin(t * 1.38 + 0.6) * (0.032 + effectiveBreeze * 0.028) +
-          Math.sin(t * 2.8 + 0.1) * (0.011 + effectiveBreeze * 0.012),
-        -0.078,
-        0.078
+          (Math.sin(t * 1.78 + 0.6) * (0.048 + effectiveBreeze * 0.042) +
+            Math.sin(t * 3.2 + 0.1) * (0.016 + effectiveBreeze * 0.015)) *
+            calmFactor,
+        -0.105,
+        0.105
       );
-      const leafLAccel = (targetLeafL - sim.leafLeftAngle) * 26 - sim.leafLeftVel * 6.0;
+      const leafLAccel = (targetLeafL - sim.leafLeftAngle) * 28 - sim.leafLeftVel * 5.6;
       sim.leafLeftVel += leafLAccel * dt;
       sim.leafLeftAngle += sim.leafLeftVel * dt;
 
       const targetLeafR = clamp(
         -leafScrollPull * 0.8 +
-          Math.sin(t * 1.24 + 2.2) * (0.03 + effectiveBreeze * 0.026) +
-          Math.sin(t * 2.6 + 1.4) * (0.01 + effectiveBreeze * 0.011),
-        -0.078,
-        0.078
+          (Math.sin(t * 1.62 + 2.2) * (0.045 + effectiveBreeze * 0.038) +
+            Math.sin(t * 3.0 + 1.4) * (0.014 + effectiveBreeze * 0.014)) *
+            calmFactor,
+        -0.105,
+        0.105
       );
       const leafRAccel = (targetLeafR - sim.leafRightAngle) * 24 - sim.leafRightVel * 5.8;
       sim.leafRightVel += leafRAccel * dt;
@@ -1234,10 +1246,7 @@ export const WindSunflower: React.FC = () => {
     };
 
     const handleMotionPreferenceChange = () => {
-      if (reducedMotionQuery.matches) {
-        if (rafId) window.cancelAnimationFrame(rafId);
-        renderStaticReduced();
-      } else {
+      if (!rafId && !isDisposed) {
         lastTs = performance.now();
         rafId = window.requestAnimationFrame(stepSimulation);
       }
@@ -1257,11 +1266,7 @@ export const WindSunflower: React.FC = () => {
     document.addEventListener('visibilitychange', handleVisibilityChange);
     reducedMotionQuery.addEventListener?.('change', handleMotionPreferenceChange);
 
-    if (reducedMotionQuery.matches) {
-      renderStaticReduced();
-    } else {
-      rafId = window.requestAnimationFrame(stepSimulation);
-    }
+    rafId = window.requestAnimationFrame(stepSimulation);
 
     return () => {
       isDisposed = true;
@@ -1308,7 +1313,6 @@ export const WindSunflower: React.FC = () => {
         aria-hidden="true"
         className="fixed inset-0 z-[2] pointer-events-none select-none w-full h-full"
         style={{
-          filter: theme === 'dark' ? DARK_FILTER : LIGHT_FILTER,
           opacity: 'var(--sunflower-opacity)',
         }}
       />

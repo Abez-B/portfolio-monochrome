@@ -700,3 +700,39 @@ test('publishes CMS changes via /api/cms-publish CI/CD pipeline when hitting Sav
     localStorage.clear();
   }
 });
+
+test('keeps sunflower gently swaying and breathing even under OS prefers-reduced-motion: reduce', () => {
+  jest.useFakeTimers();
+  const prevMatchMedia = window.matchMedia;
+  const rafSpy = jest.spyOn(window, 'requestAnimationFrame');
+
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: jest.fn().mockImplementation((query: string) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    })),
+  });
+
+  try {
+    renderAtRoute('/');
+    expect(rafSpy.mock.calls.length).toBeGreaterThanOrEqual(1);
+    act(() => {
+      jest.advanceTimersByTime(60);
+    });
+    expect(rafSpy.mock.calls.length).toBeGreaterThanOrEqual(2);
+  } finally {
+    jest.useRealTimers();
+    rafSpy.mockRestore();
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: prevMatchMedia,
+    });
+  }
+});
