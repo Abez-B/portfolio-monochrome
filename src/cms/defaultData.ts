@@ -1,4 +1,5 @@
 import { CMSData } from './types';
+import cmsOverridesRaw from './cmsOverrides.json';
 import linuxHealthMonitorThumbnail from '../assets/images/linux-health-monitor-thumbnail.png';
 import fossgceeThumbnail from '../assets/images/projects/fossgcee-preview.png';
 import sixhumaLogo from '../assets/images/projects/sixhuma-icon.png';
@@ -12,7 +13,75 @@ import fossgceeLogo from '../assets/images/projects/fossgcee-logo.png';
 import gceeLogo from '../assets/images/projects/gcee-favicon.png';
 import gceeThumbnail from '../assets/images/projects/gcee-preview.jpg';
 
-export const defaultCMSData: CMSData = {
+const BUNDLED_ASSET_TOKENS: Record<string, string> = {
+  '@asset:linux-health-monitor-thumb': linuxHealthMonitorThumbnail,
+  '@asset:fossgcee-thumb': fossgceeThumbnail,
+  '@asset:sixhuma-logo': sixhumaLogo,
+  '@asset:sixhuma-thumb': sixhumaThumbnail,
+  '@asset:bureprint-logo': bureprintLogo,
+  '@asset:ezhuthurukal-logo': ezhuthurukalLogo,
+  '@asset:ezhuthurukal-thumb': ezhuthurukalThumbnail,
+  '@asset:thirukkural-logo': thirukkuralLogo,
+  '@asset:thirukkural-thumb': thirukkuralThumbnail,
+  '@asset:fossgcee-logo': fossgceeLogo,
+  '@asset:gcee-logo': gceeLogo,
+  '@asset:gcee-thumb': gceeThumbnail,
+};
+
+const ASSET_VALUE_TO_TOKEN: Record<string, string> = Object.entries(BUNDLED_ASSET_TOKENS).reduce<
+  Record<string, string>
+>((acc, [token, value]) => {
+  acc[value] = token;
+  return acc;
+}, {});
+
+export interface CMSOverridesFile {
+  publishedAt: number;
+  data: Partial<CMSData> | null;
+}
+
+export const mergeCMSData = (base: CMSData, patch: Partial<CMSData>): CMSData => ({
+  ...base,
+  ...patch,
+  siteShell: { ...base.siteShell, ...(patch.siteShell || {}) },
+  hero: { ...base.hero, ...(patch.hero || {}) },
+  about: { ...base.about, ...(patch.about || {}) },
+  pages: { ...base.pages, ...(patch.pages || {}) },
+  widgets: { ...base.widgets, ...(patch.widgets || {}) },
+  contact: { ...base.contact, ...(patch.contact || {}) },
+  footer: { ...base.footer, ...(patch.footer || {}) },
+  meta: { ...base.meta, ...(patch.meta || {}) },
+});
+
+const resolveAssetToken = (value?: string): string => {
+  if (!value) return '';
+  return BUNDLED_ASSET_TOKENS[value] || value;
+};
+
+const tokenizeAssetValue = (value?: string): string => {
+  if (!value) return '';
+  return ASSET_VALUE_TO_TOKEN[value] || value;
+};
+
+export const resolveBundledProjectAssets = (data: CMSData): CMSData => ({
+  ...data,
+  projects: (data.projects || []).map((proj) => ({
+    ...proj,
+    thumbnail: resolveAssetToken(proj.thumbnail),
+    ...(proj.logo !== undefined ? { logo: resolveAssetToken(proj.logo) } : {}),
+  })),
+});
+
+export const serializeCMSForPublish = (data: CMSData): CMSData => ({
+  ...data,
+  projects: (data.projects || []).map((proj) => ({
+    ...proj,
+    thumbnail: tokenizeAssetValue(proj.thumbnail),
+    ...(proj.logo !== undefined ? { logo: tokenizeAssetValue(proj.logo) } : {}),
+  })),
+});
+
+const baseCMSData: CMSData = {
   siteShell: {
     brandHandle: 'bharath.is-cool.dev',
     brandTagline: "Yes I'm cool lol 😉",
@@ -416,3 +485,21 @@ export const defaultCMSData: CMSData = {
     { name: 'Contact', to: 'contact' }
   ]
 };
+
+const cmsOverrides = cmsOverridesRaw as unknown as CMSOverridesFile;
+
+export const BUNDLED_PUBLISHED_AT: number =
+  typeof cmsOverrides?.publishedAt === 'number' ? cmsOverrides.publishedAt : 0;
+
+export const hydratePublishedCMS = (
+  base: CMSData,
+  overrides: Partial<CMSData> | null
+): CMSData => {
+  if (!overrides) return base;
+  return resolveBundledProjectAssets(mergeCMSData(base, overrides));
+};
+
+export const defaultCMSData: CMSData = hydratePublishedCMS(
+  baseCMSData,
+  cmsOverrides?.data || null
+);

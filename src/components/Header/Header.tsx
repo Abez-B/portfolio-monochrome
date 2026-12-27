@@ -3,6 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import { Mail, Search } from 'lucide-react';
 import { ThemeToggle } from '../ThemeToggle';
 import { useCMS } from '../../cms/CMSContext';
+import { normalizeExternalHref } from '../../utils/url';
 
 interface HeaderProps {
   mobileMenuOpen: boolean;
@@ -56,7 +57,7 @@ const Header: React.FC<HeaderProps> = ({
     'https://github.com/Abez-B';
   const linkedinUrl = cmsData.contact.linkedinUrl || 'https://www.linkedin.com/in/bharath-kumarjp02/';
   const emailHref = cmsData.contact.email ? `mailto:${cmsData.contact.email}` : 'mailto:bharathjp02@gmail.com';
-  const resumeUrl = cmsData.hero.resumeUrl;
+  const resumeUrl = normalizeExternalHref(cmsData.hero.resumeUrl);
 
   const allNavItems = [
     { name: 'Home', path: '/', end: true },
@@ -307,7 +308,7 @@ const Header: React.FC<HeaderProps> = ({
                   onClick={closeMobileMenu}
                   className="editorial-link inline-flex items-center min-h-[44px] px-2 font-mono text-xs font-medium"
                 >
-                  Résumé ↗
+                  {cmsData.siteShell.resumeLinkLabel || 'Résumé ↗'}
                 </a>
               )}
             </div>

@@ -4,6 +4,7 @@ import emailjs from '@emailjs/browser';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import { CMSProvider, useCMS } from './cms/CMSContext';
+import { defaultCMSData, hydratePublishedCMS, serializeCMSForPublish } from './cms/defaultData';
 import { ThemeProvider } from './context/ThemeContext';
 
 beforeAll(() => {
@@ -537,5 +538,165 @@ test('keeps /abi unlisted from home navigation and links', () => {
   const links = screen.getAllByRole('link');
   for (const link of links) {
     expect(link.getAttribute('href')).not.toContain('/abi');
+  }
+});
+
+test('updates resume links across Hero, Sidebar, Mobile Drawer, and cross-tab storage sync when changed in CMS', () => {
+  const ResumeHarness: React.FC = () => {
+    const { updateCMS, cmsData } = useCMS();
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={() =>
+            updateCMS({
+              siteShell: { ...cmsData.siteShell, resumeLinkLabel: 'Updated CV ↗' },
+              hero: { ...cmsData.hero, resumeUrl: 'drive.google.com/file/d/NEW_CV/view' },
+            })
+          }
+        >
+          Update Resume CMS
+        </button>
+        <App />
+      </div>
+    );
+  };
+
+  render(
+    <MemoryRouter initialEntries={['/']}>
+      <CMSProvider>
+        <ThemeProvider>
+          <ResumeHarness />
+        </ThemeProvider>
+      </CMSProvider>
+    </MemoryRouter>
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: /Update Resume CMS/i }));
+
+  const updatedLinks = screen
+    .getAllByRole('link', { name: /Résumé|Updated CV/i })
+    .map((el) => el.getAttribute('href'));
+  expect(updatedLinks.length).toBeGreaterThanOrEqual(2);
+  for (const href of updatedLinks) {
+    expect(href).toBe('https://drive.google.com/file/d/NEW_CV/view');
+  }
+
+  // Simulate another browser tab (/admin) saving a different resume URL into localStorage
+  const stored = JSON.parse(localStorage.getItem('portfolio-cms-data') || '{}');
+  stored.hero = { ...(stored.hero || {}), resumeUrl: '/Resume2.1.1.pdf' };
+  act(() => {
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: 'portfolio-cms-data',
+        newValue: JSON.stringify(stored),
+      })
+    );
+  });
+
+  const syncedLinks = screen
+    .getAllByRole('link', { name: /Résumé|Updated CV/i })
+    .map((el) => el.getAttribute('href'));
+  for (const href of syncedLinks) {
+    expect(href).toBe('/Resume2.1.1.pdf');
+  }
+});
+
+test('serializes bundled project asset URLs to @asset tokens for repo CI/CD sync and hydrates them cleanly', () => {
+  const withCustomUrl = {
+    ...defaultCMSData,
+    hero: { ...defaultCMSData.hero, resumeUrl: 'https://example.com/custom-cv.pdf' },
+  };
+  const serialized = serializeCMSForPublish(withCustomUrl);
+  const sixhumaSerialized = serialized.projects.find((p) => p.id === 'proj-6');
+  expect(sixhumaSerialized?.logo).toBe('@asset:sixhuma-logo');
+  expect(sixhumaSerialized?.thumbnail).toBe('@asset:sixhuma-thumb');
+
+  const hydrated = hydratePublishedCMS(defaultCMSData, serialized);
+  const sixhumaDefault = defaultCMSData.projects.find((p) => p.id === 'proj-6');
+  const sixhumaHydrated = hydrated.projects.find((p) => p.id === 'proj-6');
+  expect(hydrated.hero.resumeUrl).toBe('https://example.com/custom-cv.pdf');
+  expect(sixhumaHydrated?.logo).toBe(sixhumaDefault?.logo);
+  expect(sixhumaHydrated?.thumbnail).toBe(sixhumaDefault?.thumbnail);
+});
+
+test('publishes CMS changes via /api/cms-publish CI/CD pipeline when hitting Save in /admin', async () => {
+  const prevPw = process.env.REACT_APP_CMS_PASSWORD;
+  const prevFetch = global.fetch;
+  process.env.REACT_APP_CMS_PASSWORD = 'ci-test-password';
+  sessionStorage.clear();
+  localStorage.clear();
+
+  const fetchMock = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const method = (init?.method || 'GET').toUpperCase();
+    const jsonHeaders = { get: (): string => 'application/json' };
+    if (String(input).includes('/api/cms-publish') && method === 'GET') {
+      return {
+        ok: true,
+        status: 200,
+        headers: jsonHeaders,
+        json: async () => ({
+          ok: true,
+          mode: 'local',
+          configured: true,
+          repo: 'Abez-B/portfolio-monochrome',
+          branch: 'main',
+        }),
+      };
+    }
+    if (String(input).includes('/api/cms-publish') && method === 'POST') {
+      return {
+        ok: true,
+        status: 200,
+        headers: jsonHeaders,
+        json: async () => ({
+          ok: true,
+          mode: 'local',
+          publishedAt: 1798360000123,
+          savedFile: true,
+          committed: true,
+          pushed: true,
+          commitUrl: 'https://github.com/Abez-B/portfolio-monochrome/commit/abc1234',
+        }),
+      };
+    }
+    return { ok: false, status: 404, headers: { get: (): string => 'text/plain' } };
+  });
+  global.fetch = fetchMock as unknown as typeof fetch;
+
+  try {
+    renderAtRoute('/admin');
+
+    const pwInput = await screen.findByLabelText(/^Password$/i);
+    fireEvent.change(pwInput, { target: { value: 'ci-test-password' } });
+    fireEvent.click(screen.getByRole('button', { name: /Sign in/i }));
+
+    const publishBtn = await screen.findByRole('button', { name: /Save & Publish/i });
+    expect(publishBtn).toBeInTheDocument();
+
+    fireEvent.click(publishBtn);
+
+    expect(
+      await screen.findByText(/Saved & pushed to GitHub! CI\/CD is deploying everywhere\./i)
+    ).toBeInTheDocument();
+
+    const postCall = fetchMock.mock.calls.find(
+      ([url, reqInit]) =>
+        String(url).includes('/api/cms-publish') &&
+        ((reqInit?.method || 'GET').toUpperCase() === 'POST')
+    );
+    expect(postCall).toBeDefined();
+    expect((postCall![1]?.headers as Record<string, string>)['x-cms-password']).toBe(
+      'ci-test-password'
+    );
+    const postedBody = JSON.parse(String(postCall![1]?.body || '{}'));
+    const postedBureprint = postedBody.cmsData.projects.find((p: { id: string }) => p.id === 'proj-7');
+    expect(postedBureprint.logo).toBe('@asset:bureprint-logo');
+    expect(localStorage.getItem('portfolio-cms-published-at')).toBe('1798360000123');
+  } finally {
+    process.env.REACT_APP_CMS_PASSWORD = prevPw;
+    global.fetch = prevFetch;
+    sessionStorage.clear();
+    localStorage.clear();
   }
 });

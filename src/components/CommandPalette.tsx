@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCMS } from '../cms/CMSContext';
 import { ThemeContext } from '../context/ThemeContext';
+import { normalizeExternalHref } from '../utils/url';
 import {
   Compass,
   Home,
@@ -130,8 +131,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
         subtitle: 'View or download latest CV',
         icon: <FileDown className="w-4 h-4" />,
         onSelect: () => {
-          if (cmsData.hero.resumeUrl) {
-            window.open(cmsData.hero.resumeUrl, '_blank', 'noopener,noreferrer');
+          const href = normalizeExternalHref(cmsData.hero.resumeUrl);
+          if (href) {
+            window.open(href, '_blank', 'noopener,noreferrer');
           }
           onClose();
         },

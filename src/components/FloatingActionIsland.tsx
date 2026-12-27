@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "./ThemeToggle";
 import { useCMS } from "../cms/CMSContext";
+import { normalizeExternalHref } from "../utils/url";
 
 export function FloatingActionIsland() {
   const [mounted, setMounted] = useState(false);
@@ -16,7 +17,7 @@ export function FloatingActionIsland() {
   }
 
   const resumeUrl =
-    cmsData.hero.resumeUrl ||
+    normalizeExternalHref(cmsData.hero.resumeUrl) ||
     "https://drive.google.com/file/d/1MwlG95bm4T963YPAS6rVrX8gYdeTDHah/view?usp=sharing";
 
   return (

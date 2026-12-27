@@ -5,6 +5,7 @@ import { useReducedMotion } from 'framer-motion';
 import HeroPortrait3D from './HeroPortrait3D';
 import { useCMS } from '../../cms/CMSContext';
 import { TimelineEntry } from '../../cms/types';
+import { normalizeExternalHref } from '../../utils/url';
 
 const TERRACOTTA_LINK_CLASS =
   'font-medium text-[var(--accent)] underline underline-offset-4 decoration-[var(--accent)]/60 hover:decoration-current transition-colors';
@@ -96,7 +97,7 @@ const Hero: React.FC = () => {
 
               {hero.resumeUrl && (
                 <a
-                  href={hero.resumeUrl}
+                  href={normalizeExternalHref(hero.resumeUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="editorial-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg text-sm font-semibold"

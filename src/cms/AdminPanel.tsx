@@ -1,7 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCMS } from './CMSContext';
+import { serializeCMSForPublish } from './defaultData';
 import { CMSData } from './types';
+
+interface PublishPipelineStatus {
+  checked: boolean;
+  mode: 'local' | 'vercel' | 'browser';
+  configured: boolean;
+  hasGitHubToken?: boolean;
+  repo?: string;
+  branch?: string;
+}
 
 const convertDriveLink = (url: string) => {
   if (!url) return url;
@@ -126,6 +136,7 @@ const LoginScreen: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
     if (pw === cmsPassword) {
       setError(null);
       sessionStorage.setItem('cms-authed', 'true');
+      sessionStorage.setItem('cms-session-secret', pw);
       onLogin();
     } else {
       setError('Incorrect password. Please try again.');
@@ -205,11 +216,19 @@ const LoginScreen: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
 /* ─── Main Admin Panel (Matte Editorial Dark) ────────────────── */
 export const AdminPanel: React.FC = () => {
   const [authed, setAuthed] = useState(() => sessionStorage.getItem('cms-authed') === 'true');
-  const { cmsData, updateCMS, resetCMS } = useCMS();
+  const { cmsData, updateCMS, markPublished, resetCMS } = useCMS();
   const [local, setLocal] = useState<CMSData>(cmsData);
   const [tab, setTab] = useState<Tab>('hero');
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'info' } | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [autoPublish, setAutoPublish] = useState(true);
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [lastCommitUrl, setLastCommitUrl] = useState<string | null>(null);
+  const [pipelineStatus, setPipelineStatus] = useState<PublishPipelineStatus>({
+    checked: false,
+    mode: 'browser',
+    configured: false,
+  });
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -217,6 +236,38 @@ export const AdminPanel: React.FC = () => {
   useEffect(() => {
     setLocal(cmsData);
   }, [cmsData]);
+
+  useEffect(() => {
+    if (!authed || typeof window.fetch !== 'function') return;
+    let active = true;
+    fetch('/api/cms-publish', { method: 'GET' })
+      .then(async (res) => {
+        const ct = res.headers?.get?.('content-type') || '';
+        if (!res.ok || !ct.includes('application/json')) return null;
+        return res.json();
+      })
+      .then((info) => {
+        if (!active) return;
+        if (info && info.ok && (info.mode === 'local' || info.mode === 'vercel')) {
+          setPipelineStatus({
+            checked: true,
+            mode: info.mode,
+            configured: Boolean(info.configured),
+            hasGitHubToken: Boolean(info.hasGitHubToken),
+            repo: info.repo,
+            branch: info.branch,
+          });
+        } else {
+          setPipelineStatus({ checked: true, mode: 'browser', configured: false });
+        }
+      })
+      .catch(() => {
+        if (active) setPipelineStatus({ checked: true, mode: 'browser', configured: false });
+      });
+    return () => {
+      active = false;
+    };
+  }, [authed]);
 
   useEffect(() => {
     return () => {
@@ -227,12 +278,81 @@ export const AdminPanel: React.FC = () => {
   const showToast = (msg: string, type: 'success' | 'info' = 'success') => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ msg, type });
-    toastTimerRef.current = setTimeout(() => setToast(null), 2800);
+    toastTimerRef.current = setTimeout(() => setToast(null), 4200);
   };
 
-  const save = () => {
+  const save = async () => {
     updateCMS(local);
-    showToast('Changes saved!');
+
+    if (
+      !autoPublish ||
+      !pipelineStatus.checked ||
+      pipelineStatus.mode === 'browser' ||
+      typeof window.fetch !== 'function'
+    ) {
+      showToast('Changes saved in browser!');
+      return;
+    }
+
+    const sessionSecret = sessionStorage.getItem('cms-session-secret') || '';
+    if (!sessionSecret) {
+      showToast('Saved locally · Sign out and back in to push via CI/CD', 'info');
+      return;
+    }
+
+    setIsPublishing(true);
+    try {
+      const res = await fetch('/api/cms-publish', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-cms-password': sessionSecret,
+        },
+        body: JSON.stringify({
+          cmsData: serializeCMSForPublish(local),
+          pushToRemote: true,
+        }),
+      });
+      const ct = res.headers?.get?.('content-type') || '';
+      const result = ct.includes('application/json') ? await res.json() : null;
+
+      if (res.ok && result?.ok) {
+        if (typeof result.publishedAt === 'number') {
+          markPublished(result.publishedAt);
+        }
+        if (result.commitUrl) {
+          setLastCommitUrl(result.commitUrl);
+        }
+        if (result.pushed) {
+          showToast('Saved & pushed to GitHub! CI/CD is deploying everywhere.');
+        } else if (result.savedFile) {
+          showToast(
+            result.pushError
+              ? `Saved to repo file locally (git push skipped: ${result.pushError})`
+              : 'Saved to local repo file & committed!',
+            'info'
+          );
+        } else {
+          showToast('Changes saved!');
+        }
+      } else if (res.status === 401) {
+        showToast('Saved in browser · Re-login required for remote CI/CD publish', 'info');
+      } else if (result?.needsToken) {
+        showToast(
+          'Saved in browser · Set GITHUB_TOKEN in Vercel env to deploy everywhere',
+          'info'
+        );
+      } else {
+        showToast(
+          `Saved in browser (${result?.error || 'CI/CD publish endpoint unreachable'})`,
+          'info'
+        );
+      }
+    } catch {
+      showToast('Saved in browser (CI/CD publish unavailable offline)', 'info');
+    } finally {
+      setIsPublishing(false);
+    }
   };
 
   const handleReset = () => {
@@ -449,18 +569,67 @@ export const AdminPanel: React.FC = () => {
                 </h2>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={save}
-              className="shrink-0 inline-flex items-center gap-2 px-4 sm:px-5 min-h-[40px] rounded-lg text-sm font-semibold bg-[#E07A5F] text-[#18181B] hover:bg-[#eb8b71] transition-colors cursor-pointer"
-            >
-              <span>Save</span>
-            </button>
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              {pipelineStatus.mode !== 'browser' && (
+                <label
+                  title={
+                    pipelineStatus.mode === 'local'
+                      ? 'Saves src/cms/cmsOverrides.json and pushes to GitHub CI/CD'
+                      : 'Commits to GitHub to trigger Vercel deployment'
+                  }
+                  className="hidden sm:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-white/10 bg-[#18181B] text-[11px] font-mono text-[#A1A1AA] cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={autoPublish}
+                    onChange={(e) => setAutoPublish(e.target.checked)}
+                    className="rounded border-white/20 bg-[#18181B]"
+                  />
+                  <span>
+                    {pipelineStatus.mode === 'local' ? 'Git + CI/CD' : 'Auto-Deploy'}
+                  </span>
+                </label>
+              )}
+              {lastCommitUrl && (
+                <a
+                  href={lastCommitUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-lg border border-white/10 text-[11px] font-mono text-[#A1A1AA] hover:text-[#F4F4F5] hover:border-[#E07A5F]/40 transition-colors"
+                >
+                  Commit ↗
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={save}
+                disabled={isPublishing}
+                className="shrink-0 inline-flex items-center gap-2 px-4 sm:px-5 min-h-[40px] rounded-lg text-sm font-semibold bg-[#E07A5F] text-[#18181B] hover:bg-[#eb8b71] disabled:opacity-60 transition-colors cursor-pointer"
+              >
+                <span>
+                  {isPublishing
+                    ? 'Publishing...'
+                    : autoPublish && pipelineStatus.mode !== 'browser'
+                    ? 'Save & Publish'
+                    : 'Save'}
+                </span>
+              </button>
+            </div>
           </header>
 
           {/* Scrollable content */}
           <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 md:p-8">
             <div className="max-w-2xl mx-auto">
+              {pipelineStatus.mode === 'vercel' && !pipelineStatus.hasGitHubToken && (
+                <div className="mb-5 rounded-xl border border-[#E07A5F]/35 bg-[#E07A5F]/10 p-3.5 text-xs text-[#F4F4F5] leading-relaxed">
+                  <strong className="font-mono text-[#E07A5F] uppercase tracking-wider mr-1.5">
+                    CI/CD Setup:
+                  </strong>
+                  Add <code className="px-1 py-0.5 rounded bg-black/30">GITHUB_TOKEN</code> (repo Contents read/write) &amp;{' '}
+                  <code className="px-1 py-0.5 rounded bg-black/30">CMS_PASSWORD</code> in Vercel Environment Variables so hitting{' '}
+                  <strong>Save &amp; Publish</strong> commits directly to <code className="px-1 py-0.5 rounded bg-black/30">main</code> and updates all devices automatically.
+                </div>
+              )}
 
               {/* ── HERO & TIMELINE ── */}
               {tab === 'hero' && (
@@ -648,10 +817,16 @@ export const AdminPanel: React.FC = () => {
                       {field('siteShell', 'brandTagline', 'Tagline Below Domain')}
                     </div>
                     {field('siteShell', 'sidebarBio', 'Sidebar Intro Bio', true, 3)}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                       {field('siteShell', 'quickJumpLabel', 'Command Palette Button Label')}
                       {field('siteShell', 'resumeLinkLabel', 'Sidebar Résumé Link Text')}
                     </div>
+                    <Field
+                      label="Resume URL (Hero, Sidebar, Mobile Menu & Quick Jump)"
+                      value={local.hero.resumeUrl || ''}
+                      placeholder="https://drive.google.com/... or /Resume2.1.1.pdf"
+                      onChange={(v) => upSection('hero', 'resumeUrl', v)}
+                    />
                   </div>
 
                   <div className={`${cardCls} p-4 sm:p-6`}>
