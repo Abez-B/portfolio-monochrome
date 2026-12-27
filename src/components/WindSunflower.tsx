@@ -437,6 +437,7 @@ export const WindSunflower: React.FC = () => {
 
       const center = getDiskScreenCenter();
       const widthScale = clamp(metrics.viewportW / 1280, 1, 1.85);
+      const heightScale = clamp(metrics.viewportH / 800, 1, 1.85);
       const emitTheta = -Math.PI * 0.12 + (Math.random() - 0.5) * Math.PI * 1.55;
       const emitR = (115 + Math.random() * 145) * center.scale;
       const sizeScale = (isMobile ? 0.33 : 0.43) * (0.82 + Math.random() * 0.44);
@@ -446,8 +447,8 @@ export const WindSunflower: React.FC = () => {
       slot.spriteIdx = Math.floor(Math.random() * PETAL_SRCS.length);
       slot.vx = -(120 + windStrength * 280 + Math.random() * 140) * zDepth * widthScale;
       slot.vy = isAmbient
-        ? -45 - windStrength * 55 + (Math.random() - 0.52) * 110
-        : -55 - windStrength * 75 + (Math.random() - 0.4) * 125;
+        ? (-55 - windStrength * 65 + (Math.random() - 0.56) * 105) * heightScale
+        : (-115 - windStrength * 115 + (Math.random() - 0.65) * 115) * heightScale;
       slot.x =
         center.x +
         Math.cos(emitTheta) * emitR +
@@ -601,47 +602,59 @@ export const WindSunflower: React.FC = () => {
       }
     };
 
-    // 5. Scroll, wheel & touch velocity listeners (scroll-only petal shedding!)
-    let lastScrollY = window.scrollY || window.pageYOffset || 0;
+    // 5. Scroll, wheel, key & touch velocity listeners across all screen sizes and scroll containers
+    const readDocScrollY = () =>
+      Math.max(
+        window.scrollY || window.pageYOffset || 0,
+        document.documentElement?.scrollTop || 0,
+        document.body?.scrollTop || 0
+      );
+
+    let lastScrollY = readDocScrollY();
+    let wheelAccum = 0;
     let lastTouchY: number | null = null;
     let lastTouchTime = performance.now();
 
     const applyScrollMotion = (deltaPx: number) => {
       const absDelta = Math.abs(deltaPx);
-      if (absDelta < 2) return;
+      if (absDelta < 1) return;
 
-      const normImpulse = clamp(absDelta / 90, 0.1, 0.9);
-      sim.gust = clamp(sim.gust + normImpulse * 0.42, 0, 0.9);
+      const normImpulse = clamp(absDelta / 80, 0.16, 1.0);
+      sim.gust = clamp(sim.gust + normImpulse * 0.48, 0, 1.0);
       sim.scrollImpulse = Math.max(sim.scrollImpulse, normImpulse);
 
       // Gentle restrained bend kick synced to scroll without tearing leaves off stalk
       const sign = deltaPx >= 0 ? -1 : 1;
-      sim.stemBendVel += sign * normImpulse * 14;
-      sim.leafLeftVel += sign * normImpulse * 0.22;
-      sim.leafRightVel += -sign * normImpulse * 0.2;
+      sim.stemBendVel += sign * normImpulse * 16;
+      sim.leafLeftVel += sign * normImpulse * 0.24;
+      sim.leafRightVel += -sign * normImpulse * 0.22;
 
-      const scrollImpacted = !reducedMotionQuery.matches;
-      // Shed natural balanced stream of swirling petals when scrolling/swiping
-      if (sim.burstCooldown <= 0 && scrollImpacted) {
+      const isReduced = reducedMotionQuery.matches;
+      // Shed natural swirling petals on scroll/wheel/touch across every viewport size
+      if (sim.burstCooldown <= 0) {
         const isMobile = metrics.viewportW < 640;
         const limit = isMobile ? MAX_PETALS_MOBILE : MAX_PETALS_DESKTOP;
         const activeNow = countActivePetals(limit);
-        const burstCount = clamp(
-          Math.round((isMobile ? 1 : 2) + normImpulse * (isMobile ? 2.2 : 4.0)),
-          isMobile ? 1 : 2,
-          isMobile ? 4 : 6
-        );
+        const burstCount = isReduced
+          ? clamp(Math.round(1 + normImpulse), 1, 2)
+          : clamp(
+              Math.round((isMobile ? 1 : 2) + normImpulse * (isMobile ? 2.2 : 4.2)),
+              isMobile ? 1 : 2,
+              isMobile ? 4 : 6
+            );
 
         for (let b = 0; b < burstCount && activeNow + b < limit; b++) {
-          emitScrollPetal(Math.max(sim.scrollImpulse, 0.26));
+          emitScrollPetal(Math.max(sim.scrollImpulse, 0.3));
         }
 
-        if (normImpulse > 0.25 && sim.wispCooldown <= 0) {
+        if (normImpulse > 0.22 && sim.wispCooldown <= 0) {
           emitWindWisp(normImpulse, false, 0);
-          sim.wispCooldown = 0.42;
+          sim.wispCooldown = 0.38;
         }
 
-        sim.burstCooldown = lerp(0.18, 0.065, normImpulse);
+        sim.burstCooldown = isReduced
+          ? lerp(0.28, 0.14, normImpulse)
+          : lerp(0.16, 0.06, normImpulse);
         // Active scrolling visibly accelerates withering progression
         sim.activeAgeSec += normImpulse * 2.1;
         syncStageProgress();
@@ -649,18 +662,44 @@ export const WindSunflower: React.FC = () => {
     };
 
     const handleScroll = () => {
-      const curY = window.scrollY || window.pageYOffset || 0;
+      const curY = readDocScrollY();
       const dy = curY - lastScrollY;
       lastScrollY = curY;
-      if (Math.abs(dy) >= 2) {
+      if (Math.abs(dy) >= 1) {
         applyScrollMotion(dy);
       }
     };
 
     const handleWheel = (e: WheelEvent) => {
-      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      if (Math.abs(delta) >= 4) {
-        applyScrollMotion(delta);
+      const raw = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (!raw) return;
+      const modeScale = e.deltaMode === 1 ? 36 : e.deltaMode === 2 ? 320 : 1;
+      const px = raw * modeScale;
+      if (wheelAccum !== 0 && Math.sign(px) !== Math.sign(wheelAccum)) {
+        wheelAccum = 0;
+      }
+      wheelAccum += px;
+      if (Math.abs(wheelAccum) >= 3) {
+        const trigger = wheelAccum;
+        wheelAccum = 0;
+        applyScrollMotion(trigger);
+      }
+    };
+
+    const handleKeyScroll = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+        return;
+      }
+      if (e.key === 'PageDown' || e.key === ' ') {
+        applyScrollMotion(260);
+      } else if (e.key === 'PageUp') {
+        applyScrollMotion(-260);
+      } else if (e.key === 'ArrowDown') {
+        applyScrollMotion(65);
+      } else if (e.key === 'ArrowUp') {
+        applyScrollMotion(-65);
       }
     };
 
@@ -921,13 +960,14 @@ export const WindSunflower: React.FC = () => {
         }
 
         const widthScale = clamp(vw / 1280, 1, 1.85);
+        const heightScale = clamp(vh / 800, 1, 1.85);
         const swirlX = Math.sin(sim.elapsed * p.swirlFreq + p.swirlPhase) * (34 + windForce * 62);
         const swirlY =
           Math.cos(sim.elapsed * (p.swirlFreq * 0.85) + p.swirlPhase * 1.3) *
           (24 + windForce * 38);
 
         p.vx += (-windForce * 275 * widthScale + swirlX - p.vx * 0.92) * dt;
-        p.vy += (22 + swirlY - windForce * 38 - p.vy * 1.02) * dt;
+        p.vy += (16 + swirlY - windForce * 48 * heightScale - p.vy * 1.02) * dt;
         p.z = clamp(p.z + p.vz * dt, 0.45, 1.3);
 
         p.x += p.vx * dt;
@@ -1260,7 +1300,9 @@ export const WindSunflower: React.FC = () => {
 
     window.addEventListener('resize', syncMetrics, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
+    document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
     window.addEventListener('wheel', handleWheel, { passive: true });
+    window.addEventListener('keydown', handleKeyScroll, { passive: true });
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchmove', handleTouchMove, { passive: true });
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -1276,7 +1318,9 @@ export const WindSunflower: React.FC = () => {
       resizeObserver?.disconnect();
       window.removeEventListener('resize', syncMetrics);
       window.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('scroll', handleScroll, true);
       window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('keydown', handleKeyScroll);
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchmove', handleTouchMove);
       document.removeEventListener('visibilitychange', handleVisibilityChange);

@@ -736,3 +736,44 @@ test('keeps sunflower gently swaying and breathing even under OS prefers-reduced
     });
   }
 });
+
+test('triggers scroll petal shedding on precision touchpad wheel ticks, DOM_DELTA_LINE wheels, and PageDown across large screens', () => {
+  jest.useFakeTimers();
+  const prevW = window.innerWidth;
+  const prevH = window.innerHeight;
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1920 });
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 1080 });
+
+  try {
+    const { container } = renderAtRoute('/');
+    const wrapper = container.querySelector('[data-sunflower-stage]');
+    expect(wrapper).toHaveAttribute('data-sunflower-stage', '0');
+
+    // Multiple rapid small precision-touchpad ticks accumulate past 3px & accelerate stage
+    for (let i = 0; i < 16; i++) {
+      act(() => {
+        window.dispatchEvent(new WheelEvent('wheel', { deltaY: 2, deltaMode: 0 }));
+        window.dispatchEvent(new WheelEvent('wheel', { deltaY: 2, deltaMode: 0 }));
+        jest.advanceTimersByTime(190);
+      });
+    }
+
+    // Line-mode wheel scroll + PageDown also advance impulses cleanly even at large viewport
+    for (let i = 0; i < 6; i++) {
+      act(() => {
+        window.dispatchEvent(new WheelEvent('wheel', { deltaY: 3, deltaMode: 1 }));
+        jest.advanceTimersByTime(190);
+      });
+    }
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown' }));
+      jest.advanceTimersByTime(120);
+    });
+
+    expect(Number(wrapper?.getAttribute('data-sunflower-stage'))).toBeGreaterThanOrEqual(1);
+  } finally {
+    jest.useRealTimers();
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: prevW });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: prevH });
+  }
+});
